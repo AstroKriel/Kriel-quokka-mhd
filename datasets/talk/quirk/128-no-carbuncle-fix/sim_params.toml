@@ -1,5 +1,3 @@
-## quokka nkriel/tmp/hlld-no-carbuncle-fix (f3ff7782c): development (9ae88e97c) with the shock-anisotropy correction disabled (theta = 1 in HLLD.hpp)
-
 ## geometry
 geometry.prob_lo = [0.0, 0.0, 0.0]
 geometry.prob_hi = [1.0, 1.0, 1.0]

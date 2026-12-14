@@ -3,18 +3,22 @@
 __pycache__/
 .venv/
 
-## ignore all media that is not intentionally placed in the figures folder
+## ignore media everywhere; a figure is tracked only when added with `git add -f`
 *.svg
 *.png
 *.mp4
 *.pdf
-!figures/**
 
 ## ignore sim outputs
 snapshots/
 checkpoints/
-## no trailing slash: git treats a symlink like a file; some `extracted` datasets are symlinked from elsewhere
-extracted
+
+## datasets and figures are opt-in; directories stay open so inputs can be found
+datasets/**
+!datasets/**/
+!datasets/**/sim_params.toml
+figures/**
+!figures/**/
 
 ## tag to indicate a directory should be ignored; leave this last so it always wins
 *.gitignored/

@@ -21,7 +21,7 @@ amr.v = 1
 ## output
 checkpoint_interval = -1
 plotfile_interval = -1
-plottime_interval = 0.0822
+plottime_interval = 0.1643
 plotfile_prefix = "snapshots/plt"
 
 ## time integration
@@ -38,7 +38,7 @@ mhd.emf_averaging_scheme = "Balsara2025"
 mhd.emf_reconstruction_order = 5
 
 ## problem setup
-setup.vortex_Mach = 2.0
-setup.vortex_b_magn = 2.0
+setup.vortex_Mach = 1.0
+setup.vortex_b_magn = 1.29
 setup.advection = 1
 setup.num_periods = 3

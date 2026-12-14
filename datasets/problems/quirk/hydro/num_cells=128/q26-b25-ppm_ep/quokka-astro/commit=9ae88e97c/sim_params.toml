@@ -24,7 +24,7 @@ plotfile_prefix = "snapshots/plt"
 
 ## time integration
 cfl = 0.4
-stop_time = 0.6
+stop_time = 0.9
 max_timesteps = 5000
 
 ## hydro

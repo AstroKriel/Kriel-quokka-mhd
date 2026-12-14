@@ -54,6 +54,8 @@ DATASET_DIR: Path = ROOT_DIR / "datasets/problems/quirk"
 FIGURE_DIR: Path = ROOT_DIR / "figures/problems/quirk"
 PAPER_FIGURE_PATH: Path = FIGURE_DIR / "odd-even-split-hydro.png"
 RESPONSE_FIGURE_PATH: Path = FIGURE_DIR / "odd-even-split-comparison.png"
+ANIMATION_PATH: Path = FIGURE_DIR / "odd-even-split-hydro.mp4"
+ANIMATION_FRAMES_DIR: Path = FIGURE_DIR / "odd-even-split-hydro-frames.gitignored"
 
 HYDRO_CONFIG: VariantConfig = VariantConfig(
     dataset_dir=DATASET_DIR / "hydro/num_cells=128",
@@ -65,6 +67,10 @@ MAGNETISED_CONFIG: VariantConfig = VariantConfig(
     label="MHD",
     axis_y_range=(18.0, 21.0),
 )
+
+## hydro reruns with a denser snapshot cadence, for the animation
+ANIMATION_UNCORRECTED_DIR: Path = HYDRO_CONFIG.dataset_dir / "q26-b25-ppm_ep-no-carbuncle-fix/AstroKriel/commit=f3ff7782c/extracted"
+ANIMATION_CORRECTED_DIR: Path = HYDRO_CONFIG.dataset_dir / "q26-b25-ppm_ep/quokka-astro/commit=9ae88e97c/extracted"
 
 ##
 ## === HELPER FUNCTIONS
@@ -86,6 +92,35 @@ def load_pressure_snapshot(
             sim_time=float(data["sim_time"]),
             pressure=data["sarray_2d"],
         )
+
+
+def load_pressure_series(
+    *,
+    extracted_dir: Path,
+) -> list[PressureSnapshot]:
+    """Load every pressure slice in `extracted_dir`, ordered by simulation time."""
+    slice_paths = sorted(extracted_dir.glob("pressure-slice=x_2-index=*.npz"))
+    if not slice_paths:
+        raise FileNotFoundError(f"no pressure slices found in: {extracted_dir}.")
+    pressure_series = []
+    for _slice_path in slice_paths:
+        with numpy.load(_slice_path) as data:
+            pressure_series.append(
+                PressureSnapshot(
+                    sim_time=float(data["sim_time"]),
+                    pressure=data["sarray_2d"],
+                ),
+            )
+    return sorted(pressure_series, key=lambda _snapshot: _snapshot.sim_time)
+
+
+def find_nearest_snapshot(
+    *,
+    pressure_series: list[PressureSnapshot],
+    target_time: float,
+) -> PressureSnapshot:
+    sim_times = numpy.array([_snapshot.sim_time for _snapshot in pressure_series])
+    return pressure_series[int(numpy.argmin(numpy.abs(sim_times - target_time)))]
 
 
 ##
@@ -189,6 +224,21 @@ def plot_odd_even_split(
     corrected_snapshot = load_pressure_snapshot(
         extracted_dir=variant_config.dataset_dir / "q26-b25-ppm_ep" / "extracted",
     )
+    plot_snapshot_pair(
+        panel=panel,
+        uncorrected_snapshot=uncorrected_snapshot,
+        corrected_snapshot=corrected_snapshot,
+        axis_y_range=variant_config.axis_y_range,
+    )
+
+
+def plot_snapshot_pair(
+    *,
+    panel: manage_figure.Panel,
+    uncorrected_snapshot: PressureSnapshot,
+    corrected_snapshot: PressureSnapshot,
+    axis_y_range: tuple[float, float],
+) -> None:
     plot_even_odd_profiles(
         panel=panel,
         snapshot=uncorrected_snapshot,
@@ -204,7 +254,7 @@ def plot_odd_even_split(
     add_shock_direction_arrow(panel=panel)
     panel.set_ylabel(r"$p$", labelpad=10.0)
     panel.set_xlabel(r"$x_0$")
-    panel.set_ylim(variant_config.axis_y_range)
+    panel.set_ylim(axis_y_range)
     annotate_panel.add_text(
         panel=panel,
         x_pos_fraction=0.085,
@@ -279,6 +329,44 @@ def plot_response_figure() -> None:
     )
 
 
+def plot_animation() -> None:
+    """Render one paper-figure frame per snapshot of the run without the fix, then join them into a movie."""
+    manage_io.create_directory(
+        directory=ANIMATION_FRAMES_DIR,
+        verbose=False,
+    )
+    uncorrected_series = load_pressure_series(extracted_dir=ANIMATION_UNCORRECTED_DIR)
+    corrected_series = load_pressure_series(extracted_dir=ANIMATION_CORRECTED_DIR)
+    for _frame_index, _uncorrected_snapshot in enumerate(uncorrected_series):
+        corrected_snapshot = find_nearest_snapshot(
+            pressure_series=corrected_series,
+            target_time=_uncorrected_snapshot.sim_time,
+        )
+        figure, panel = manage_figure.create_figure(
+            panel_aspect_ratio=6.0 / 5.0,
+            figure_layout=style_figure.FigureLayout(
+                figure_width=paper_style.column_width(fraction=1.0),
+            ),
+        )
+        plot_snapshot_pair(
+            panel=panel,
+            uncorrected_snapshot=_uncorrected_snapshot,
+            corrected_snapshot=corrected_snapshot,
+            axis_y_range=HYDRO_CONFIG.axis_y_range,
+        )
+        add_legends(panel=panel)
+        manage_figure.save_figure(
+            figure=figure,
+            figure_path=ANIMATION_FRAMES_DIR / f"frame_{_frame_index:04d}.png",
+            verbose=False,
+        )
+    manage_figure.animate_frames_to_video(
+        frames_dir=ANIMATION_FRAMES_DIR,
+        video_path=ANIMATION_PATH,
+        frames_per_second=24,
+    )
+
+
 ##
 ## === PROGRAM MAIN
 ##
@@ -290,8 +378,7 @@ def main() -> None:
         directory=FIGURE_DIR,
         verbose=False,
     )
-    plot_paper_figure()
-    plot_response_figure()
+    plot_animation()
 
 
 ##

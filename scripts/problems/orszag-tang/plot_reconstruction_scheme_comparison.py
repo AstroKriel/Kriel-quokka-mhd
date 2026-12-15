@@ -62,7 +62,7 @@ class ReconstructionScheme(Enum):
 ## inputs and outputs
 ROOT_DIR: Path = Path(__file__).parents[3]
 DATASET_DIR: Path = ROOT_DIR / "datasets/problems/orszag-tang/num_cells=4096"
-FIGURE_PATH: Path = ROOT_DIR / "figures/problems/orszag-tang/ncells=4096/reconstruction-scheme-comparison.png"
+FIGURE_PATH: Path = ROOT_DIR / "figures/problems/orszag-tang/num_cells=4096/reconstruction-scheme-comparison.png"
 
 ## plotting details
 AXIS_BOUNDS: plot_data.AxisRanges = ((-0.5, 0.5), (-0.5, 0.5))

@@ -50,7 +50,7 @@ class ShockTubeProfiles:
 ## inputs and outputs
 ROOT_DIR: Path = Path(__file__).parents[3]
 DATASET_DIR: Path = ROOT_DIR / "datasets/problems/brio-wu-shock-tube"
-FIGURE_PATH: Path = ROOT_DIR / "figures/problems/brio-wu-shock-tube/ncells=256/scheme-comparison.png"
+FIGURE_PATH: Path = ROOT_DIR / "figures/problems/brio-wu-shock-tube/num_cells=256/scheme-comparison.png"
 
 ## the blank row between the emf compute and emf averaging legend entries is drawn at this fraction of the legend text size
 EMF_LEGEND_GAP_TEXT_SCALE: float = 0.65

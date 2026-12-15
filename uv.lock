@@ -16,6 +16,9 @@ resolution-markers = [
     "python_full_version < '3.12' and ((platform_machine != 'arm64' and sys_platform == 'darwin') or (sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'))",
 ]
 
+[manifest]
+overrides = [{ name = "jormi", git = "https://github.com/AstroKriel/PythonHelpers.git?rev=c112f51acb32c07c2f01e31861fdc824256e3159" }]
+
 [[package]]
 name = "aegir"
 version = "0.1.0"
@@ -326,7 +329,7 @@ wheels = [
 [[package]]
 name = "jormi"
 version = "0.1.0"
-source = { git = "https://github.com/AstroKriel/PythonHelpers.git?rev=b9e43b16c35220bdd7656e377eb40243d36c5e32#b9e43b16c35220bdd7656e377eb40243d36c5e32" }
+source = { git = "https://github.com/AstroKriel/PythonHelpers.git?rev=c112f51acb32c07c2f01e31861fdc824256e3159#c112f51acb32c07c2f01e31861fdc824256e3159" }
 dependencies = [
     { name = "cmasher" },
     { name = "h5py" },
@@ -473,7 +476,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "aegir", git = "https://github.com/AstroKriel/MHDRiemannSolver.git?rev=975cc7ed18dfba9dc9e7967ff721d2ccdf6dea1d" },
-    { name = "jormi", git = "https://github.com/AstroKriel/PythonHelpers.git?rev=b9e43b16c35220bdd7656e377eb40243d36c5e32" },
+    { name = "jormi", git = "https://github.com/AstroKriel/PythonHelpers.git?rev=c112f51acb32c07c2f01e31861fdc824256e3159" },
     { name = "numpy", specifier = ">=2.3.2" },
     { name = "pandas", specifier = ">=3.0.0" },
     { name = "scipy", specifier = ">=1.15.2" },

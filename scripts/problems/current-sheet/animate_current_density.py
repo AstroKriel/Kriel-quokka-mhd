@@ -146,14 +146,12 @@ def plot_frame(
         y_alignment=box_positions.Positions.Side.Top,
     )
     panel.text(
-        0.9,
         0.5,
+        0.05,
         rf"$j_2 \in [{data_range[0]:.1f},\ {data_range[1]:.1f}]$",
         transform=panel.transAxes,
-        rotation=90.0,
-        rotation_mode="anchor",
         horizontalalignment="center",
-        verticalalignment="center",
+        verticalalignment="bottom",
         fontsize=text_size_params.annotation_size_pt - 2.0,
         color=theme_params.foreground_color,
     )

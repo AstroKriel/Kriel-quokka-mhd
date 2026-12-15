@@ -69,6 +69,7 @@ MAGNETISED_CONFIG: VariantConfig = VariantConfig(
 )
 
 ## hydro reruns with a denser snapshot cadence, for the animation
+ANIMATION_AXIS_Y_RANGE: tuple[float, float] = (24.4, 30.5)
 ANIMATION_UNCORRECTED_DIR: Path = HYDRO_CONFIG.dataset_dir / "q26-b25-ppm_ep-no-carbuncle-fix/AstroKriel/commit=f3ff7782c/extracted"
 ANIMATION_CORRECTED_DIR: Path = HYDRO_CONFIG.dataset_dir / "q26-b25-ppm_ep/quokka-astro/commit=9ae88e97c/extracted"
 
@@ -352,7 +353,7 @@ def plot_animation() -> None:
             panel=panel,
             uncorrected_snapshot=_uncorrected_snapshot,
             corrected_snapshot=corrected_snapshot,
-            axis_y_range=HYDRO_CONFIG.axis_y_range,
+            axis_y_range=ANIMATION_AXIS_Y_RANGE,
         )
         add_legends(panel=panel)
         manage_figure.save_figure(

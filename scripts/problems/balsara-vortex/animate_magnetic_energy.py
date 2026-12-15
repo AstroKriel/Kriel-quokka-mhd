@@ -39,7 +39,6 @@ from local_helpers import paper_style
 class VortexRun:
     extracted_dir: Path
     movie_name: str
-    value_range: tuple[float, float]
 
 
 ##
@@ -56,17 +55,10 @@ VORTEX_RUNS: tuple[VortexRun, ...] = (
     VortexRun(
         extracted_dir=DATASET_DIR / "num_cells=64" / RUN_TAIL,
         movie_name="magnetic-energy-num_cells=64-mach=0.01",
-        value_range=(-10.0, -3.5),
     ),
     VortexRun(
         extracted_dir=DATASET_DIR / "num_cells=128" / RUN_TAIL,
         movie_name="magnetic-energy-num_cells=128-mach=0.01",
-        value_range=(-10.0, -3.5),
-    ),
-    VortexRun(
-        extracted_dir=DATASET_DIR / "mach=1-b_magn=1.29/num_cells=128" / RUN_TAIL,
-        movie_name="magnetic-energy-num_cells=128-mach=1",
-        value_range=(-5.8, 0.7),
     ),
 )
 
@@ -80,6 +72,7 @@ DOMAIN_WIDTH: float = 10.0
 AXIS_BOUNDS: plot_data.AxisRanges = ((-5.0, 5.0), (-5.0, 5.0))
 PALETTE_NAME: str = "cmr.horizon_r"
 PALETTE_RANGE: tuple[float, float] = (0.0, 1.0)
+VALUE_RANGE: tuple[float, float] = (-10.0, -3.5)
 COLORBAR_LABEL: str = r"$\log_{10}(b^2 / 2)$"
 FRAMES_PER_SECOND: int = 24
 
@@ -142,7 +135,6 @@ def plot_frame(
     *,
     panel: manage_figure.Panel,
     array_2d: numpy_typing.NDArray[numpy.floating],
-    value_range: tuple[float, float],
     num_crossings: float,
     vortex_mach: float,
 ) -> None:
@@ -152,7 +144,7 @@ def plot_frame(
         array_2d=compute_array_stats.compute_safe_log10(array_2d),
         data_format="ij",
         axis_ranges=AXIS_BOUNDS,
-        colorbar_range=value_range,
+        colorbar_range=VALUE_RANGE,
         palette_config=add_color.SequentialPaletteConfig(
             palette_name=PALETTE_NAME,
             palette_range=PALETTE_RANGE,
@@ -188,7 +180,7 @@ def plot_frame(
                 palette_name=PALETTE_NAME,
                 palette_range=PALETTE_RANGE,
             ),
-            value_range=value_range,
+            value_range=VALUE_RANGE,
         ),
         label=COLORBAR_LABEL,
         colorbar_side="right",
@@ -227,7 +219,6 @@ def animate_run(
         plot_frame(
             panel=panel,
             array_2d=array_2d,
-            value_range=vortex_run.value_range,
             num_crossings=sim_time / crossing_time,
             vortex_mach=vortex_mach,
         )

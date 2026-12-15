@@ -195,6 +195,8 @@ def add_shock_direction_arrow(
 def add_legends(
     *,
     panel: manage_figure.Panel,
+    color_legend_anchor_fraction: tuple[float, float],
+    color_legend_anchor_position: box_positions.Positions.PositionLike,
 ) -> None:
     annotate_panel.add_custom_legend(
         panel=panel,
@@ -209,8 +211,8 @@ def add_legends(
         artists=["o", "o"],
         labels=["carbuncle phenomenon", "corrected shock-anisotropy"],
         colors=["red", "blue"],
-        anchor_point_fraction=(0.025, 0.975),
-        anchor_at_corner=box_positions.Positions.Corner.TopLeft,
+        anchor_point_fraction=color_legend_anchor_fraction,
+        anchor_at_corner=color_legend_anchor_position,
     )
 
 
@@ -231,6 +233,7 @@ def plot_odd_even_split(
         corrected_snapshot=corrected_snapshot,
         axis_y_range=variant_config.axis_y_range,
     )
+    add_shock_direction_arrow(panel=panel)
 
 
 def plot_snapshot_pair(
@@ -252,7 +255,6 @@ def plot_snapshot_pair(
         color="blue",
         zorder=3,
     )
-    add_shock_direction_arrow(panel=panel)
     panel.set_ylabel(r"$p$", labelpad=10.0)
     panel.set_xlabel(r"$x_0$")
     panel.set_ylim(axis_y_range)
@@ -283,7 +285,11 @@ def plot_paper_figure() -> None:
         panel=panel,
         variant_config=HYDRO_CONFIG,
     )
-    add_legends(panel=panel)
+    add_legends(
+        panel=panel,
+        color_legend_anchor_fraction=(0.025, 0.975),
+        color_legend_anchor_position=box_positions.Positions.Corner.TopLeft,
+    )
     manage_figure.save_figure(
         figure=figure,
         figure_path=PAPER_FIGURE_PATH,
@@ -314,7 +320,11 @@ def plot_response_figure() -> None:
             y_alignment=box_positions.Positions.Side.Top,
             text_size_pt=style_figure.get_figure_params().text_size_params.axis_label_size_pt,
         )
-    add_legends(panel=panel_grid[0, 0])
+    add_legends(
+        panel=panel_grid[0, 0],
+        color_legend_anchor_fraction=(0.025, 0.975),
+        color_legend_anchor_position=box_positions.Positions.Corner.TopLeft,
+    )
     panel_grid[0, 1].tick_params(
         axis="y",
         which="both",
@@ -355,7 +365,11 @@ def plot_animation() -> None:
             corrected_snapshot=corrected_snapshot,
             axis_y_range=ANIMATION_AXIS_Y_RANGE,
         )
-        add_legends(panel=panel)
+        add_legends(
+            panel=panel,
+            color_legend_anchor_fraction=(0.025, 0.5),
+            color_legend_anchor_position=box_positions.Positions.Edge.Left,
+        )
         manage_figure.save_figure(
             figure=figure,
             figure_path=ANIMATION_FRAMES_DIR / f"frame_{_frame_index:04d}.png",

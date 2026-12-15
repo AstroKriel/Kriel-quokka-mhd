@@ -48,9 +48,9 @@ class DensitySlice:
 ## inputs and outputs
 ROOT_DIR: Path = Path(__file__).parents[3]
 EXTRACTED_DIR: Path = ROOT_DIR / "datasets/problems/blast-wave/num_cells=128/q26-b25-ppm_ep/quokka-astro/commit=9ae88e97c/extracted"
-FIGURE_DIR: Path = ROOT_DIR / "figures/problems/blast-wave"
-MOVIE_PATH: Path = FIGURE_DIR / "density-num_cells=128.mp4"
-FRAMES_DIR: Path = FIGURE_DIR / "density-num_cells=128-frames.gitignored"
+FIGURE_DIR: Path = ROOT_DIR / "figures/problems/blast-wave/num_cells=128"
+MOVIE_PATH: Path = FIGURE_DIR / "density.mp4"
+FRAMES_DIR: Path = FIGURE_DIR / "density-frames.gitignored"
 NUM_CELLS: int = 128
 
 ## plotting details

@@ -45,7 +45,7 @@ class ThermalProfiles:
 ## inputs and outputs
 ROOT_DIR: Path = Path(__file__).parents[3]
 DATASET_DIR: Path = ROOT_DIR / "datasets/problems/brio-wu-shock-tube"
-FIGURE_PATH: Path = ROOT_DIR / "figures/problems/brio-wu-shock-tube/ncells=256/pseudo-entropy.png"
+FIGURE_PATH: Path = ROOT_DIR / "figures/problems/brio-wu-shock-tube/num_cells=256/pseudo-entropy.png"
 
 ## problem setup
 ADIABATIC_INDEX: float = 2.0

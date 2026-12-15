@@ -47,9 +47,9 @@ class CurrentDensitySlice:
 ## inputs and outputs
 ROOT_DIR: Path = Path(__file__).parents[3]
 EXTRACTED_DIR: Path = ROOT_DIR / "datasets/problems/orszag-tang/num_cells=1024/q26-b25-ppm_ep/quokka-astro/commit=9ae88e97c/extracted"
-FIGURE_DIR: Path = ROOT_DIR / "figures/problems/orszag-tang"
-MOVIE_PATH: Path = FIGURE_DIR / "current-density-num_cells=1024.mp4"
-FRAMES_DIR: Path = FIGURE_DIR / "current-density-num_cells=1024-frames.gitignored"
+FIGURE_DIR: Path = ROOT_DIR / "figures/problems/orszag-tang/num_cells=1024"
+MOVIE_PATH: Path = FIGURE_DIR / "current-density.mp4"
+FRAMES_DIR: Path = FIGURE_DIR / "current-density-frames.gitignored"
 NUM_CELLS: int = 1024
 
 ## plotting details

@@ -65,9 +65,9 @@ class PanelSpec:
 ROOT_DIR: Path = Path(__file__).parents[3]
 EXTRACTED_DIR: Path = ROOT_DIR / "datasets/problems/brio-wu-shock-tube/num_cells=256/hlld/q26-b25-ppm_ep/quokka-astro/commit=9ae88e97c/extracted"
 REFERENCE_EXTRACTED_DIR: Path = ROOT_DIR / "datasets/problems/brio-wu-shock-tube/num_cells=8192/hlld/q26-b25-ppm_ep/quokka-astro/commit=9ae88e97c/extracted"
-FIGURE_DIR: Path = ROOT_DIR / "figures/problems/brio-wu-shock-tube"
-MOVIE_PATH: Path = FIGURE_DIR / "profiles-num_cells=256.mp4"
-FRAMES_DIR: Path = FIGURE_DIR / "profiles-num_cells=256-frames.gitignored"
+FIGURE_DIR: Path = ROOT_DIR / "figures/problems/brio-wu-shock-tube/num_cells=256"
+MOVIE_PATH: Path = FIGURE_DIR / "profiles.mp4"
+FRAMES_DIR: Path = FIGURE_DIR / "profiles-frames.gitignored"
 
 ## problem setup
 DISCONTINUITY_POSITION: float = 0.5

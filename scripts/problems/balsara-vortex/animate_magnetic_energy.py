@@ -38,6 +38,7 @@ from local_helpers import paper_style
 @dataclass(frozen=True)
 class VortexRun:
     extracted_dir: Path
+    figure_dir: Path
     movie_name: str
 
 
@@ -54,11 +55,13 @@ RUN_TAIL: str = "q26-b25-ppm_ep/quokka-astro/commit=9ae88e97c/extracted"
 VORTEX_RUNS: tuple[VortexRun, ...] = (
     VortexRun(
         extracted_dir=DATASET_DIR / "num_cells=64" / RUN_TAIL,
-        movie_name="magnetic-energy-num_cells=64-mach=0.01",
+        figure_dir=FIGURE_DIR / "num_cells=64",
+        movie_name="magnetic-energy-mach=0.01",
     ),
     VortexRun(
         extracted_dir=DATASET_DIR / "num_cells=128" / RUN_TAIL,
-        movie_name="magnetic-energy-num_cells=128-mach=0.01",
+        figure_dir=FIGURE_DIR / "num_cells=128",
+        movie_name="magnetic-energy-mach=0.01",
     ),
 )
 
@@ -197,7 +200,7 @@ def animate_run(
     *,
     vortex_run: VortexRun,
 ) -> None:
-    frames_dir = FIGURE_DIR / f"{vortex_run.movie_name}-frames.gitignored"
+    frames_dir = vortex_run.figure_dir / f"{vortex_run.movie_name}-frames.gitignored"
     manage_io.create_directory(
         directory=frames_dir,
         verbose=False,
@@ -229,7 +232,7 @@ def animate_run(
         )
     manage_figure.animate_frames_to_video(
         frames_dir=frames_dir,
-        video_path=FIGURE_DIR / f"{vortex_run.movie_name}.mp4",
+        video_path=vortex_run.figure_dir / f"{vortex_run.movie_name}.mp4",
         frames_per_second=FRAMES_PER_SECOND,
     )
 

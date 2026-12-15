@@ -44,11 +44,11 @@ class TracerSnapshot:
 ## inputs and outputs
 ROOT_DIR: Path = Path(__file__).parents[3]
 EXTRACTED_DIR: Path = ROOT_DIR / "datasets/problems/orszag-tang/num_cells=512/q26-b25-ppm_ep-tracers/quokka-astro/commit=9ae88e97c/extracted"
-FIGURE_DIR: Path = ROOT_DIR / "figures/problems/orszag-tang"
+FIGURE_DIR: Path = ROOT_DIR / "figures/problems/orszag-tang/num_cells=512"
 IMAGE_NAME: str = "quokka-rocket-colour"
-IMAGE_PATH: Path = FIGURE_DIR / f"images.gitignored/{IMAGE_NAME}.png"
-MOVIE_PATH: Path = FIGURE_DIR / f"tracer-{IMAGE_NAME}-num_cells=512.mp4"
-FRAMES_DIR: Path = FIGURE_DIR / f"tracer-{IMAGE_NAME}-num_cells=512-frames.gitignored"
+IMAGE_PATH: Path = ROOT_DIR / f"figures/problems/orszag-tang/images.gitignored/{IMAGE_NAME}.png"
+MOVIE_PATH: Path = FIGURE_DIR / f"tracer-{IMAGE_NAME}.mp4"
+FRAMES_DIR: Path = FIGURE_DIR / f"tracer-{IMAGE_NAME}-frames.gitignored"
 NUM_PIXELS: int = 512
 
 ## plotting details

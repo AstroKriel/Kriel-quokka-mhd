@@ -23,7 +23,7 @@ dependencies = [
 aegir = { git = "https://github.com/AstroKriel/MHDRiemannSolver.git", rev = "975cc7ed18dfba9dc9e7967ff721d2ccdf6dea1d" }
 huginn = { git = "https://github.com/AstroKriel/TerminalInterface.git", rev = "a945ffb858b47415d7328f60ecab85616bd423a8" }
 jormi = { git = "https://github.com/AstroKriel/PythonHelpers.git", rev = "2e667832eca6e8474d57cb019a8e2d336987559a" }
-ww-quokka-sims = { git = "https://github.com/AstroKriel/WWQuokkaSims.git", rev = "69117d104ef5037bb844cd78774a9ab0c1a93633" }
+ww-quokka-sims = { git = "https://github.com/AstroKriel/WWQuokkaSims.git", rev = "044fdfa98c62c28e74913d556a94c3bce98e8cb4" }
 
 ## ww-quokka-sims pins its own jormi; the override makes every package use the one above
 [tool.uv]

@@ -490,7 +490,7 @@ requires-dist = [
     { name = "numpy", specifier = ">=2.3.2" },
     { name = "pandas", specifier = ">=3.0.0" },
     { name = "scipy", specifier = ">=1.15.2" },
-    { name = "ww-quokka-sims", git = "https://github.com/AstroKriel/WWQuokkaSims.git?rev=69117d104ef5037bb844cd78774a9ab0c1a93633" },
+    { name = "ww-quokka-sims", git = "https://github.com/AstroKriel/WWQuokkaSims.git?rev=044fdfa98c62c28e74913d556a94c3bce98e8cb4" },
     { name = "yt", specifier = ">=4.4.1" },
 ]
 
@@ -1290,7 +1290,7 @@ wheels = [
 [[package]]
 name = "ww-quokka-sims"
 version = "0.1.0"
-source = { git = "https://github.com/AstroKriel/WWQuokkaSims.git?rev=69117d104ef5037bb844cd78774a9ab0c1a93633#69117d104ef5037bb844cd78774a9ab0c1a93633" }
+source = { git = "https://github.com/AstroKriel/WWQuokkaSims.git?rev=044fdfa98c62c28e74913d556a94c3bce98e8cb4#044fdfa98c62c28e74913d556a94c3bce98e8cb4" }
 dependencies = [
     { name = "huginn" },
     { name = "imageio" },

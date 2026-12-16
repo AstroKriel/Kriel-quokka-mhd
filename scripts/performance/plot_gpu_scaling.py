@@ -335,7 +335,7 @@ def main() -> None:
         x_alignment=box_positions.Positions.Side.Right,
         y_alignment=box_positions.Positions.Side.Top,
     )
-    manage_figure.save_figure(
+    manage_figure.save_and_close_figure(
         figure=figure,
         figure_path=figures_dir / "gpu_scaling.png",
     )

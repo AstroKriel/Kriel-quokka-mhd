@@ -23,7 +23,7 @@ from jormi.ww_plots import (
     manage_figure,
     style_figure,
 )
-from jormi.ww_types import box_positions
+from jormi.ww_types import bounds_types, box_positions
 
 ## local
 from local_helpers import paper_style
@@ -120,7 +120,7 @@ def load_magnetic_energy(
     ncells: int,
     sim_label: str,
 ) -> tuple[numpy.ndarray, numpy.ndarray]:
-    dataset = json_io.read_json_file_into_dict(
+    dataset = json_io.load_json_file_as_dict(
         DATASET_ROOT / f"num_cells={ncells}" / f"{sim_label}-ppm_ep" / "magnetic_energy-vi_evolution.json",
         verbose=False,
     )
@@ -163,7 +163,7 @@ def measure_growth_rate(
         x_values=sim_times[in_window],
         y_values=numpy.log(magnetic_energy[in_window]),
     )
-    return fit_series.fit_linear_model(gaussian_series)
+    return fit_series.fit_line(gaussian_series)
 
 
 def add_emf_compute_scheme_legend(
@@ -269,7 +269,7 @@ def main() -> None:
     )
     anchor_growth_rate = numpy.mean(anchor_growth_rates)
     anchor_growth_rate_std = numpy.std(anchor_growth_rates, ddof=1)
-    powerlaw_amplitude = fit_series.get_powerlaw_amplitude(
+    powerlaw_amplitude = fit_series.compute_powerlaw_amplitude(
         exponent=EXPECTED_GROWTH_RATE_EXPONENT,
         x_ref=float(ANCHOR_NCELLS),
         y_ref=float(anchor_growth_rate),
@@ -295,9 +295,16 @@ def main() -> None:
     label_ncells = float(10.0**label_log10_ncells)
     label_log10_growth_rate = numpy.log10(powerlaw_amplitude * label_ncells**EXPECTED_GROWTH_RATE_EXPONENT)
     label_y_fraction = (label_log10_growth_rate - y_lim[0]) / (y_lim[1] - y_lim[0])
-    label_rotation_deg = fit_series.get_line_angle(
+    label_rotation_deg = fit_series.compute_line_angle_deg(
         slope=EXPECTED_GROWTH_RATE_EXPONENT,
-        domain_bounds=(numpy.log10(x_lim[0]), numpy.log10(x_lim[1]), y_lim[0], y_lim[1]),
+        x_bounds=bounds_types.StrictlyIncreasingBounds(
+            lower=float(numpy.log10(x_lim[0])),
+            upper=float(numpy.log10(x_lim[1])),
+        ),
+        y_bounds=bounds_types.StrictlyIncreasingBounds(
+            lower=y_lim[0],
+            upper=y_lim[1],
+        ),
         aspect_ratio=6.0 / 4.5,
     )
     annotate_panel.add_text(
@@ -356,7 +363,7 @@ def main() -> None:
         anchor_point_fraction=(0.0, 1.0),
         anchor_at_corner=box_positions.Positions.Corner.TopLeft,
     )
-    manage_figure.save_figure(figure=fig, figure_path=FIGURE_PATH)
+    manage_figure.save_and_close_figure(figure=fig, figure_path=FIGURE_PATH)
 
 
 ##

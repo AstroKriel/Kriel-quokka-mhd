@@ -15,8 +15,9 @@ import numpy
 from numpy import typing as numpy_typing
 
 ## personal
-from jormi.ww_arrays import compute_array_stats, mask_2d_arrays
-from jormi.ww_io import manage_io, manage_log
+from huginn import manage_log
+from jormi.ww_arrays import guard_nonfinite_values, mask_2d_arrays
+from jormi.ww_io import manage_io
 from jormi.ww_plots import (
     add_color,
     annotate_panel,
@@ -24,7 +25,7 @@ from jormi.ww_plots import (
     plot_data,
     style_figure,
 )
-from jormi.ww_types import box_positions
+from jormi.ww_types import bounds_types, box_positions
 
 ## local
 from local_helpers import paper_style, plot_slices
@@ -47,7 +48,7 @@ BACKGROUND_PRESSURE = 1.0
 BACKGROUND_DENSITY = 1.0
 
 ## plotting details
-AXIS_BOUNDS: plot_data.AxisRanges = ((-5.0, 5.0), (-5.0, 5.0))
+AXIS_BOUNDS: tuple[tuple[float, float], tuple[float, float]] = ((-5.0, 5.0), (-5.0, 5.0))
 NUM_ORBITS = 3
 
 ##
@@ -89,7 +90,7 @@ def load_slice(
 def compute_centroid_position(
     *,
     array_2d: numpy_typing.NDArray[numpy.floating],
-    axis_ranges: plot_data.AxisRanges,
+    axis_ranges: tuple[tuple[float, float], tuple[float, float]],
 ) -> tuple[float, float]:
     """Mass-weighted centroid of a positive-definite field, in physical (x, y) units."""
     num_rows, num_cols = array_2d.shape
@@ -108,7 +109,7 @@ def compute_centroid_position(
 def recenter_via_periodic_shift(
     *,
     array_2d: numpy_typing.NDArray[numpy.floating],
-    axis_ranges: plot_data.AxisRanges,
+    axis_ranges: tuple[tuple[float, float], tuple[float, float]],
 ) -> numpy_typing.NDArray[numpy.floating]:
     """
     Undo a small, uniform positional drift by applying a sub-pixel periodic shift.
@@ -286,8 +287,14 @@ def main() -> None:
     text_size_params = figure_params.text_size_params
     theme_params = figure_params.theme_params
     palette_name = "cmr.horizon_r"
-    palette_range = (0.0, 1.0)
-    value_range = (-10, -3.5)
+    palette_bounds = bounds_types.IncreasingBounds(
+        lower=0.0,
+        upper=1.0,
+    )
+    value_bounds = bounds_types.IncreasingBounds(
+        lower=-10.0,
+        upper=-3.5,
+    )
     colorbar_label = r"$\log_{10}(b^2 / 2)$"
     manage_io.create_directory(
         directory=FIGURE_PATH.parent,
@@ -384,13 +391,22 @@ def main() -> None:
     )
     plot_data.plot_2d_array(
         panel=panel,
-        array_2d=compute_array_stats.compute_safe_log10(composite),
-        data_format="ij",
-        axis_ranges=AXIS_BOUNDS,
-        colorbar_range=value_range,
+        array_2d=guard_nonfinite_values.compute_safe_log10(composite),
+        array_axes=plot_data.ArrayAxes(
+            data_format="ij",
+            axis0_bounds=bounds_types.StrictlyIncreasingBounds(
+                lower=AXIS_BOUNDS[0][0],
+                upper=AXIS_BOUNDS[0][1],
+            ),
+            axis1_bounds=bounds_types.StrictlyIncreasingBounds(
+                lower=AXIS_BOUNDS[1][0],
+                upper=AXIS_BOUNDS[1][1],
+            ),
+        ),
+        colorbar_bounds=value_bounds,
         palette_config=add_color.SequentialPaletteConfig(
             palette_name=palette_name,
-            palette_range=palette_range,
+            palette_bounds=palette_bounds,
         ),
         add_colorbar=False,
     )
@@ -458,9 +474,9 @@ def main() -> None:
     palette = add_color.make_palette(
         config=add_color.SequentialPaletteConfig(
             palette_name=palette_name,
-            palette_range=palette_range,
+            palette_bounds=palette_bounds,
         ),
-        value_range=value_range,
+        value_bounds=value_bounds,
     )
     add_color.add_colorbar(
         panels=panel,
@@ -469,7 +485,7 @@ def main() -> None:
         colorbar_side="right",
         colorbar_gap_pt=panel_gaps.col_pt / 2.0,
     )
-    manage_figure.save_figure(
+    manage_figure.save_and_close_figure(
         figure=figure,
         figure_path=FIGURE_PATH,
     )

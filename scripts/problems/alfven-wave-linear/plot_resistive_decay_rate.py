@@ -71,7 +71,7 @@ def load_perturbed_component_snapshots(
         raise FileNotFoundError(f"no snapshot matching `{file_glob}` found in: {extracted_dir}.")
     snapshots = []
     for file_path in file_paths:
-        dataset = json_io.read_json_file_into_dict(file_path, verbose=False)
+        dataset = json_io.load_json_file_as_dict(file_path, verbose=False)
         perturbed_field_comp = dataset["field_comps"]["x_2"]
         snapshots.append(
             Snapshot(
@@ -92,7 +92,7 @@ def measure_decay_rate(
     )
     times = numpy.asarray([snapshot.time for snapshot in snapshots])
     amplitudes = numpy.asarray([numpy.max(numpy.abs(snapshot.field_value)) for snapshot in snapshots])
-    fit_summary = fit_series.fit_linear_model(
+    fit_summary = fit_series.fit_line(
         gaussian_series=series_types.GaussianSeries(
             x_values=times,
             y_values=numpy.log(amplitudes),
@@ -156,7 +156,7 @@ def main() -> None:
         loc="upper left",
         frameon=False,
     )
-    manage_figure.save_figure(
+    manage_figure.save_and_close_figure(
         figure=figure,
         figure_path=FIGURE_PATH,
     )

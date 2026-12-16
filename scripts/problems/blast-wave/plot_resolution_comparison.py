@@ -26,7 +26,7 @@ from jormi.ww_plots import (
     plot_data,
     style_figure,
 )
-from jormi.ww_types import box_positions
+from jormi.ww_types import bounds_types, box_positions
 from ww_quokka_sims.sim_io.snapshots import find_snapshots
 
 ## local
@@ -55,7 +55,7 @@ NUM_CELLS_UPPER = 128
 NUM_CELLS_LOWER = 1024
 
 ## plotting details
-AXIS_BOUNDS: plot_data.AxisRanges = ((-0.5, 0.5), (-0.5, 0.5))
+AXIS_BOUNDS: tuple[tuple[float, float], tuple[float, float]] = ((-0.5, 0.5), (-0.5, 0.5))
 MAJOR_TICK_STEP = 0.25
 MINOR_TICK_STEP = 0.05
 LABELED_TICK_VALUES = (-0.25, 0.25)
@@ -153,23 +153,30 @@ def mark_contour_levels_on_cbar(
         )
 
 
-def compute_zero_centred_palette_range(
+def compute_zero_centred_palette_bounds(
     *,
-    value_range: tuple[float, float],
-) -> tuple[float, float]:
+    value_bounds: bounds_types.IncreasingBounds,
+) -> bounds_types.IncreasingBounds:
     """
-    Return a `palette_range` that puts `value=0` at the centre of the colormap (0.5) via a single
+    Return `palette_bounds` that put `value=0` at the centre of the colormap (0.5) via a single
     linear map (no piecewise/stretched norm): the palette end on the smaller-magnitude side of
     zero is pulled in from its natural extreme (0.0 or 1.0); the larger-magnitude side keeps its
     full extreme.
     """
-    value_lo, value_hi = value_range
+    value_lo = value_bounds.lower
+    value_hi = value_bounds.upper
     if not (value_lo < 0.0 < value_hi):
-        raise ValueError(f"`value_range` must straddle zero, got {value_range}.")
+        raise ValueError(f"`value_bounds` must straddle zero, got {value_bounds}.")
     zero_fraction = -value_lo / (value_hi - value_lo)
     if zero_fraction >= 0.5:
-        return (0.0, 0.5 / zero_fraction)
-    return ((0.5 - zero_fraction) / (1.0 - zero_fraction), 1.0)
+        return bounds_types.IncreasingBounds(
+            lower=0.0,
+            upper=0.5 / zero_fraction,
+        )
+    return bounds_types.IncreasingBounds(
+        lower=(0.5 - zero_fraction) / (1.0 - zero_fraction),
+        upper=1.0,
+    )
 
 
 def configure_domain_ticks(
@@ -212,10 +219,13 @@ def main() -> None:
     upper_slice = load_density_slice(num_cells=NUM_CELLS_UPPER)
     lower_slice = load_density_slice(num_cells=NUM_CELLS_LOWER)
     palette_name = "blue-white-red"
-    colorbar_bounds = (-0.8, 0.55)
+    colorbar_bounds = bounds_types.IncreasingBounds(
+        lower=-0.8,
+        upper=0.55,
+    )
     palette_config = add_color.SequentialPaletteConfig(
         palette_name=palette_name,
-        palette_range=compute_zero_centred_palette_range(value_range=colorbar_bounds),
+        palette_bounds=compute_zero_centred_palette_bounds(value_bounds=colorbar_bounds),
     )
     figure, panel = manage_figure.create_figure(
         panel_aspect_ratio=1.0,
@@ -230,9 +240,18 @@ def main() -> None:
     plot_data.plot_2d_array(
         panel=panel,
         array_2d=composite,
-        data_format="xy",
-        axis_ranges=AXIS_BOUNDS,
-        colorbar_range=colorbar_bounds,
+        array_axes=plot_data.ArrayAxes(
+            data_format="xy",
+            axis0_bounds=bounds_types.StrictlyIncreasingBounds(
+                lower=AXIS_BOUNDS[0][0],
+                upper=AXIS_BOUNDS[0][1],
+            ),
+            axis1_bounds=bounds_types.StrictlyIncreasingBounds(
+                lower=AXIS_BOUNDS[1][0],
+                upper=AXIS_BOUNDS[1][1],
+            ),
+        ),
+        colorbar_bounds=colorbar_bounds,
         palette_config=palette_config,
         add_colorbar=False,
     )
@@ -273,7 +292,7 @@ def main() -> None:
     panel.set_ylabel(r"$x_1$")
     palette = add_color.make_palette(
         config=palette_config,
-        value_range=colorbar_bounds,
+        value_bounds=colorbar_bounds,
     )
     cbar = add_color.add_colorbar(
         panels=panel,
@@ -284,7 +303,7 @@ def main() -> None:
         label_gap_pt=frame_params.axis_label_gap_pt * 2.0,
     )
     mark_contour_levels_on_cbar(cbar=cbar)
-    manage_figure.save_figure(
+    manage_figure.save_and_close_figure(
         figure=figure,
         figure_path=FIGURE_PATH,
     )

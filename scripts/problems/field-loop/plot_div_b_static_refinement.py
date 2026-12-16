@@ -24,7 +24,7 @@ from jormi.ww_plots import (
     plot_data,
     style_figure,
 )
-from jormi.ww_types import box_positions
+from jormi.ww_types import bounds_types, box_positions
 from ww_quokka_sims.sim_io.field_diagnostics import pdfs, slices
 from ww_quokka_sims.sim_io.snapshots import find_snapshots
 
@@ -54,7 +54,7 @@ DATASET_DIR = ROOT_DIR / "datasets/problems/field-loop/static-refinement/num_bas
 FIGURE_PATH = ROOT_DIR / "figures/problems/field-loop/div-b-static-refinement.png"
 
 ## plotting details
-AXIS_BOUNDS: plot_data.AxisRanges = ((-1.5, 1.5), (-1.0, 1.0))
+AXIS_BOUNDS: tuple[tuple[float, float], tuple[float, float]] = ((-1.5, 1.5), (-1.0, 1.0))
 TARGET_TIME_FRACTION = 0.52
 ## rough y ranges of cells inside the loop and outside it; illustrative only
 LOOP_Y_RANGE = (-20.0, -17.0)
@@ -68,7 +68,7 @@ TAIL_Y_RANGE = (-60.0, -22.0)
 def compute_symmetric_bounds(
     *,
     field: numpy_typing.NDArray[numpy.floating],
-) -> tuple[float, float]:
+) -> bounds_types.IncreasingBounds:
     """Return symmetric bounds set by a percentile of the field magnitude."""
     bound = float(
         numpy.nanpercentile(
@@ -76,7 +76,10 @@ def compute_symmetric_bounds(
             q=99.9,
         ),
     )
-    return (-bound, bound)
+    return bounds_types.IncreasingBounds(
+        lower=-bound,
+        upper=bound,
+    )
 
 
 def compute_loop_center_at_time(
@@ -224,11 +227,14 @@ def plot_pdf_panel(
     time_palette = add_color.make_palette(
         config=add_color.SequentialPaletteConfig(
             palette_name="cmr.bubblegum_r",
-            palette_range=(0.05, 0.85),
+            palette_bounds=bounds_types.IncreasingBounds(
+                lower=0.05,
+                upper=0.85,
+            ),
         ),
-        value_range=(
-            sampled_pdfs[1].sim_time / problem_setup.period,
-            sampled_pdfs[-1].sim_time / problem_setup.period,
+        value_bounds=bounds_types.IncreasingBounds(
+            lower=sampled_pdfs[1].sim_time / problem_setup.period,
+            upper=sampled_pdfs[-1].sim_time / problem_setup.period,
         ),
     )
     for pdf_data in sampled_pdfs[1:]:
@@ -292,22 +298,34 @@ def plot_slice_panel(
     palette_config = add_color.DivergingPaletteConfig(
         mid_value=0.0,
         palette_name="cmr.prinsenvlag",
-        palette_range=(0.15, 0.85),
+        palette_bounds=bounds_types.IncreasingBounds(
+            lower=0.15,
+            upper=0.85,
+        ),
     )
     scaled_field = divb_slice.sarray_2d / 1.0e-16
     colorbar_bounds = compute_symmetric_bounds(field=scaled_field)
     plot_data.plot_2d_array(
         panel=panel,
         array_2d=scaled_field,
-        data_format="xy",
-        axis_ranges=AXIS_BOUNDS,
-        colorbar_range=colorbar_bounds,
+        array_axes=plot_data.ArrayAxes(
+            data_format="xy",
+            axis0_bounds=bounds_types.StrictlyIncreasingBounds(
+                lower=AXIS_BOUNDS[0][0],
+                upper=AXIS_BOUNDS[0][1],
+            ),
+            axis1_bounds=bounds_types.StrictlyIncreasingBounds(
+                lower=AXIS_BOUNDS[1][0],
+                upper=AXIS_BOUNDS[1][1],
+            ),
+        ),
+        colorbar_bounds=colorbar_bounds,
         palette_config=palette_config,
         add_colorbar=False,
     )
     palette = add_color.make_palette(
         config=palette_config,
-        value_range=colorbar_bounds,
+        value_bounds=colorbar_bounds,
     )
     add_color.add_colorbar(
         panels=panel,
@@ -331,7 +349,7 @@ def plot_slice_panel(
             linewidth=artist_params.line_width_pt,
         )
         panel.add_patch(loop_outline)
-    amr_region_bounds: plot_data.AxisRanges = ((-1.45, -0.4), (-0.95, 0.95))
+    amr_region_bounds: tuple[tuple[float, float], tuple[float, float]] = ((-1.45, -0.4), (-0.95, 0.95))
     (amr_x0_min, amr_x0_max), (amr_x1_min, amr_x1_max) = amr_region_bounds
     amr_region_outline = mpl_patches.Rectangle(
         xy=(amr_x0_min, amr_x1_min),
@@ -432,7 +450,7 @@ def main() -> None:
         divb_pdf_series=divb_pdf_series,
         divb_slice=divb_slice,
     )
-    manage_figure.save_figure(
+    manage_figure.save_and_close_figure(
         figure=figure,
         figure_path=FIGURE_PATH,
     )

@@ -18,7 +18,6 @@ from numpy import typing as numpy_typing
 from jormi.ww_io import manage_io
 from jormi.ww_plots import (
     manage_figure,
-    plot_data,
     style_figure,
 )
 from jormi.ww_types import box_positions
@@ -116,7 +115,7 @@ DATASET_DIR: Path = ROOT_DIR / "datasets/problems/orszag-tang/num_cells=1024"
 FIGURE_PATH: Path = ROOT_DIR / "figures/problems/orszag-tang/num_cells=1024/emf-scheme-comparison.png"
 
 ## plotting details
-AXIS_BOUNDS: plot_data.AxisRanges = ((-0.5, 0.5), (-0.5, 0.5))
+AXIS_BOUNDS: tuple[tuple[float, float], tuple[float, float]] = ((-0.5, 0.5), (-0.5, 0.5))
 
 ##
 ## === HELPER FUNCTIONS
@@ -221,7 +220,7 @@ def main() -> None:
                 panel.set_title(emf_compute_scheme.value.label)
             if col_index == 0:
                 panel.set_ylabel(reconstruction_scheme.value.label)
-    manage_figure.save_figure(
+    manage_figure.save_and_close_figure(
         figure=figure,
         figure_path=FIGURE_PATH,
     )

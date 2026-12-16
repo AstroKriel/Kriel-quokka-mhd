@@ -21,7 +21,7 @@ from matplotlib import ticker as mpl_ticker
 from numpy import typing as numpy_typing
 
 ## personal
-from jormi.ww_arrays import compute_array_stats
+from jormi.ww_arrays import guard_nonfinite_values
 from jormi.ww_io import manage_io
 from jormi.ww_plots import (
     add_color,
@@ -30,7 +30,7 @@ from jormi.ww_plots import (
     plot_data,
     style_figure,
 )
-from jormi.ww_types import box_positions
+from jormi.ww_types import bounds_types, box_positions
 from jormi.ww_validation import validate_types
 from ww_quokka_sims.sim_io.snapshots import find_snapshots
 
@@ -45,7 +45,7 @@ from local_helpers import paper_style, plot_slices
 @dataclass(frozen=True)
 class BoundedSlice:
     sarray_2d: numpy_typing.NDArray[numpy.floating]
-    axis_ranges: plot_data.AxisRanges
+    axis_ranges: tuple[tuple[float, float], tuple[float, float]]
 
 
 @dataclass
@@ -158,7 +158,7 @@ EXTRACTED_DIR: Path = ROOT_DIR / "datasets/problems/orszag-tang/num_cells=8192/q
 FIGURE_PATH: Path = ROOT_DIR / "figures/problems/orszag-tang/num_cells=8192/q26-b25-ppm/structure-zoomins.png"
 
 ## plotting details
-AXIS_BOUNDS: plot_data.AxisRanges = ((-0.5, 0.5), (-0.5, 0.5))
+AXIS_BOUNDS: tuple[tuple[float, float], tuple[float, float]] = ((-0.5, 0.5), (-0.5, 0.5))
 MAIN_LABELED_TICK_VALUES_X = (-0.5, -0.25, 0, 0.25)
 MAIN_LABELED_TICK_VALUES_Y = (-0.5, -0.25, 0, 0.25, 0.5)
 MAIN_MAJOR_TICK_STEP = 0.25
@@ -213,7 +213,7 @@ def crop_to_region(
 def overlay_zoomin_box(
     *,
     panel: manage_figure.Panel,
-    bounds: plot_data.AxisRanges,
+    bounds: tuple[tuple[float, float], tuple[float, float]],
 ) -> None:
     figure_params = style_figure.get_figure_params()
     frame_params = figure_params.frame_params
@@ -235,7 +235,7 @@ def connect_zoomin_to_panel(
     *,
     main_panel: manage_figure.Panel,
     zoom_panel: manage_figure.Panel,
-    bounds: plot_data.AxisRanges,
+    bounds: tuple[tuple[float, float], tuple[float, float]],
 ) -> None:
     """
     Join each left corner of a marked region to the matching corner of its zoom panel.
@@ -272,17 +272,32 @@ def plot_sarray_2d(
 ) -> None:
     palette_config = add_color.SequentialPaletteConfig(
         palette_name="cmr.wildfire_r",
-        palette_range=(0.2, 1.0),
+        palette_bounds=bounds_types.IncreasingBounds(
+            lower=0.2,
+            upper=1.0,
+        ),
     )
     field_label = r"$\log_{10} \left( \Delta x \, |\nabla \times \vec{b}| \right)$"
-    colorbar_bounds = (-3.0, -1.25)
-    clipped_sarray_2d = numpy.clip(bounded_slice.sarray_2d, colorbar_bounds[0], colorbar_bounds[1])
+    colorbar_bounds = bounds_types.IncreasingBounds(
+        lower=-3.0,
+        upper=-1.25,
+    )
+    clipped_sarray_2d = numpy.clip(bounded_slice.sarray_2d, colorbar_bounds.lower, colorbar_bounds.upper)
     plot_data.plot_2d_array(
         panel=panel,
         array_2d=clipped_sarray_2d,
-        data_format="xy",
-        axis_ranges=bounded_slice.axis_ranges,
-        colorbar_range=colorbar_bounds,
+        array_axes=plot_data.ArrayAxes(
+            data_format="xy",
+            axis0_bounds=bounds_types.StrictlyIncreasingBounds(
+                lower=bounded_slice.axis_ranges[0][0],
+                upper=bounded_slice.axis_ranges[0][1],
+            ),
+            axis1_bounds=bounds_types.StrictlyIncreasingBounds(
+                lower=bounded_slice.axis_ranges[1][0],
+                upper=bounded_slice.axis_ranges[1][1],
+            ),
+        ),
+        colorbar_bounds=colorbar_bounds,
         palette_config=palette_config,
         add_colorbar=False,
     )
@@ -291,7 +306,7 @@ def plot_sarray_2d(
         frame_params = figure_params.frame_params
         palette = add_color.make_palette(
             config=palette_config,
-            value_range=colorbar_bounds,
+            value_bounds=colorbar_bounds,
         )
         add_color.add_colorbar(
             panels=panel,
@@ -474,7 +489,7 @@ def main() -> None:
         sarray_2d = data["sarray_2d"]
         sim_time = float(data["sim_time"])
     cell_size = (AXIS_BOUNDS[0][1] - AXIS_BOUNDS[0][0]) / sarray_2d.shape[0]
-    log10_scaled_sarray_2d = compute_array_stats.compute_safe_log10(cell_size * numpy.abs(sarray_2d))
+    log10_scaled_sarray_2d = guard_nonfinite_values.compute_safe_log10(cell_size * numpy.abs(sarray_2d))
     bounded_slice = BoundedSlice(
         sarray_2d=log10_scaled_sarray_2d,
         axis_ranges=AXIS_BOUNDS,
@@ -483,7 +498,7 @@ def main() -> None:
         bounded_slice=bounded_slice,
         sim_time=sim_time,
     )
-    manage_figure.save_figure(
+    manage_figure.save_and_close_figure(
         figure=figure,
         figure_path=FIGURE_PATH,
     )

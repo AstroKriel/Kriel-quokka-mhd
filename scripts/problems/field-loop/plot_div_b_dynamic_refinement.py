@@ -28,7 +28,7 @@ from jormi.ww_plots import (
     plot_data,
     style_figure,
 )
-from jormi.ww_types import box_positions
+from jormi.ww_types import bounds_types, box_positions
 from ww_quokka_sims.sim_io.field_diagnostics import pdfs, slices
 from ww_quokka_sims.sim_io.snapshots import amr_box_layout
 
@@ -83,7 +83,7 @@ SLICES_FIGURE_PATH = ROOT_DIR / "figures/problems/field-loop/div-b-dynamic-refin
 PDF_FIGURE_PATH = ROOT_DIR / "figures/problems/field-loop/div-b-dynamic-refinement-pdf.png"
 
 ## plotting details
-AXIS_BOUNDS: plot_data.AxisRanges = ((-1.5, 1.5), (-1.0, 1.0))
+AXIS_BOUNDS: tuple[tuple[float, float], tuple[float, float]] = ((-1.5, 1.5), (-1.0, 1.0))
 TARGET_TIME_FRACTIONS = (1.0 / 3.0, 2.0 / 3.0)
 TIME_LABEL_X_POS_FRACTIONS = (0.46, 0.54)
 BOX_EDGE_LINESTYLE = "--"
@@ -133,7 +133,7 @@ def slice_box_layout(
 def compute_symmetric_bounds(
     *,
     fields: list[numpy_typing.NDArray[numpy.float64]],
-) -> tuple[float, float]:
+) -> bounds_types.IncreasingBounds:
     """Return symmetric bounds set by a percentile of the magnitude pooled over every field."""
     pooled_values = numpy.concatenate([numpy.ravel(_field) for _field in fields])
     bound = float(
@@ -142,7 +142,10 @@ def compute_symmetric_bounds(
             q=99.9,
         ),
     )
-    return (-bound, bound)
+    return bounds_types.IncreasingBounds(
+        lower=-bound,
+        upper=bound,
+    )
 
 
 def compute_loop_center_at_time(
@@ -212,11 +215,14 @@ def make_time_palette(
     return add_color.make_palette(
         config=add_color.SequentialPaletteConfig(
             palette_name="cmr.bubblegum_r",
-            palette_range=(0.05, 0.85),
+            palette_bounds=bounds_types.IncreasingBounds(
+                lower=0.05,
+                upper=0.85,
+            ),
         ),
-        value_range=(
-            plotted_pdfs[0].sim_time / problem_setup.period,
-            plotted_pdfs[-1].sim_time / problem_setup.period,
+        value_bounds=bounds_types.IncreasingBounds(
+            lower=plotted_pdfs[0].sim_time / problem_setup.period,
+            upper=plotted_pdfs[-1].sim_time / problem_setup.period,
         ),
     )
 
@@ -372,7 +378,7 @@ def plot_slice_panel(
     box_layout: SlicedBoxLayout,
     time_label_x_pos_fraction: float,
     palette_config: add_color.DivergingPaletteConfig,
-    colorbar_bounds: tuple[float, float],
+    colorbar_bounds: bounds_types.IncreasingBounds,
     level_palette: color_palettes.ColorPalette,
     time_palette: color_palettes.ColorPalette,
 ) -> None:
@@ -382,9 +388,18 @@ def plot_slice_panel(
     plot_data.plot_2d_array(
         panel=panel,
         array_2d=scaled_divb_2d,
-        data_format="xy",
-        axis_ranges=AXIS_BOUNDS,
-        colorbar_range=colorbar_bounds,
+        array_axes=plot_data.ArrayAxes(
+            data_format="xy",
+            axis0_bounds=bounds_types.StrictlyIncreasingBounds(
+                lower=AXIS_BOUNDS[0][0],
+                upper=AXIS_BOUNDS[0][1],
+            ),
+            axis1_bounds=bounds_types.StrictlyIncreasingBounds(
+                lower=AXIS_BOUNDS[1][0],
+                upper=AXIS_BOUNDS[1][1],
+            ),
+        ),
+        colorbar_bounds=colorbar_bounds,
         palette_config=palette_config,
         add_colorbar=False,
     )
@@ -573,7 +588,10 @@ def plot_slices_figure(
     palette_config = add_color.DivergingPaletteConfig(
         mid_value=0.0,
         palette_name="cmr.prinsenvlag",
-        palette_range=(0.15, 0.85),
+        palette_bounds=bounds_types.IncreasingBounds(
+            lower=0.15,
+            upper=0.85,
+        ),
     )
     scaled_divb_fields = [_field_slice.sarray_2d / 1.0e-16 for _field_slice in field_slices]
     colorbar_bounds = compute_symmetric_bounds(fields=scaled_divb_fields)
@@ -587,9 +605,15 @@ def plot_slices_figure(
     level_palette = add_color.make_palette(
         config=add_color.SequentialPaletteConfig(
             palette_name="cmr.dusk_r",
-            palette_range=(0.25, 0.65),
+            palette_bounds=bounds_types.IncreasingBounds(
+                lower=0.25,
+                upper=0.65,
+            ),
         ),
-        value_range=(refined_levels[0], refined_levels[-1]),
+        value_bounds=bounds_types.IncreasingBounds(
+            lower=float(refined_levels[0]),
+            upper=float(refined_levels[-1]),
+        ),
     )
     for row_index, field_slice in enumerate(field_slices):
         plot_slice_panel(
@@ -606,7 +630,7 @@ def plot_slices_figure(
         )
     divb_palette = add_color.make_palette(
         config=palette_config,
-        value_range=colorbar_bounds,
+        value_bounds=colorbar_bounds,
     )
     add_color.add_colorbar(
         panels=panel_grid[0, 0],
@@ -701,7 +725,7 @@ def main() -> None:
         box_layouts=box_layouts,
         time_palette=time_palette,
     )
-    manage_figure.save_figure(
+    manage_figure.save_and_close_figure(
         figure=slices_figure,
         figure_path=SLICES_FIGURE_PATH,
     )
@@ -710,7 +734,7 @@ def main() -> None:
         plotted_pdfs=plotted_pdfs,
         time_palette=time_palette,
     )
-    manage_figure.save_figure(
+    manage_figure.save_and_close_figure(
         figure=pdf_figure,
         figure_path=PDF_FIGURE_PATH,
     )

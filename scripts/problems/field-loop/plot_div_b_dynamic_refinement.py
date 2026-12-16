@@ -446,14 +446,11 @@ def plot_pdf_panel(
     time_palette: color_palettes.ColorPalette,
 ) -> None:
     for field_pdf in plotted_pdfs:
-        bin_centers, log10_densities = field_pdf.get_pdf(comp_index=0)
-        pdf_is_finite = numpy.isfinite(log10_densities)
         time_fraction = field_pdf.sim_time / problem_setup.period
         curve_color = time_palette.get_color(time_fraction)
-        panel.step(
-            bin_centers[pdf_is_finite],
-            log10_densities[pdf_is_finite],
-            where="mid",
+        plot_data.plot_pdf(
+            panel=panel,
+            estimated_pdf=field_pdf.get_estimated_pdf(comp_index=0),
             color=curve_color,
         )
     panel.set_xlabel(r"$y \equiv \log_{10}\!\left(\Delta x\,|\nabla \cdot \vec{b}|\right)$")

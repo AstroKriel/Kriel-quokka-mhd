@@ -238,13 +238,10 @@ def plot_pdf_panel(
         ),
     )
     for pdf_data in sampled_pdfs[1:]:
-        bin_centers, log10_pdf = pdf_data.get_pdf(comp_index=0)
-        finite_pdf = numpy.isfinite(log10_pdf)
         curve_color = time_palette.mpl_cmap(time_palette.mpl_norm(pdf_data.sim_time / problem_setup.period))
-        panel.step(
-            bin_centers[finite_pdf],
-            log10_pdf[finite_pdf],
-            where="mid",
+        plot_data.plot_pdf(
+            panel=panel,
+            estimated_pdf=pdf_data.get_estimated_pdf(comp_index=0),
             color=curve_color,
         )
     panel.set_xlabel(r"$y \equiv \log_{10}\!\left(\Delta x\,|\nabla \cdot \vec{b}|\right)$")

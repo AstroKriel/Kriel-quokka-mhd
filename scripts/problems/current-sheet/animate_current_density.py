@@ -23,7 +23,7 @@ from jormi.ww_plots import (
     plot_data,
     style_figure,
 )
-from jormi.ww_types import box_positions
+from jormi.ww_types import bounds_types, box_positions
 
 ## local
 from local_helpers import paper_style, plot_slices
@@ -51,7 +51,17 @@ MOVIE_PATH: Path = FIGURE_DIR / "current-density.mp4"
 FRAMES_DIR: Path = FIGURE_DIR / "current-density-frames.gitignored"
 
 ## plotting details
-AXIS_BOUNDS: plot_data.AxisRanges = ((-0.5, 0.5), (-0.5, 0.5))
+ARRAY_AXES: plot_data.ArrayAxes = plot_data.ArrayAxes(
+    data_format="xy",
+    axis0_bounds=bounds_types.StrictlyIncreasingBounds(
+        lower=-0.5,
+        upper=0.5,
+    ),
+    axis1_bounds=bounds_types.StrictlyIncreasingBounds(
+        lower=-0.5,
+        upper=0.5,
+    ),
+)
 MAJOR_TICK_STEP: float = 0.25
 MINOR_TICK_STEP: float = 0.05
 LABELED_TICK_VALUES: tuple[float, ...] = (-0.25, 0.25)
@@ -117,7 +127,7 @@ def plot_frame(
     *,
     panel: manage_figure.Panel,
     data_slice: DataSlice,
-    log10_bounds: tuple[float, float],
+    log10_bounds: bounds_types.IncreasingBounds,
     palette_config: add_color.DivergingPaletteConfig,
 ) -> None:
     figure_params = style_figure.get_figure_params()
@@ -131,9 +141,8 @@ def plot_frame(
     plot_data.plot_2d_array(
         panel=panel,
         array_2d=compute_signed_log10(data_slice.current_density),
-        data_format="xy",
-        axis_ranges=AXIS_BOUNDS,
-        colorbar_range=log10_bounds,
+        array_axes=ARRAY_AXES,
+        colorbar_bounds=log10_bounds,
         palette_config=palette_config,
         add_colorbar=False,
     )
@@ -167,7 +176,7 @@ def plot_frame(
         panels=panel,
         palette=add_color.make_palette(
             config=palette_config,
-            value_range=log10_bounds,
+            value_bounds=log10_bounds,
         ),
         label=COLORBAR_LABEL,
         colorbar_side="top",
@@ -191,7 +200,10 @@ def main() -> None:
         compute_upper_bound_value(slice_values=_data_slice.current_density) for _data_slice in data_series
     )
     shared_log10_upper_bound_value = float(numpy.log10(1.0 + shared_upper_bound_value))
-    log10_bounds = (-shared_log10_upper_bound_value, shared_log10_upper_bound_value)
+    log10_bounds = bounds_types.IncreasingBounds(
+        lower=-shared_log10_upper_bound_value,
+        upper=shared_log10_upper_bound_value,
+    )
     palette_config = add_color.DivergingPaletteConfig(
         mid_value=0.0,
         palette_name=PALETTE_NAME,
@@ -209,7 +221,7 @@ def main() -> None:
             log10_bounds=log10_bounds,
             palette_config=palette_config,
         )
-        manage_figure.save_figure(
+        manage_figure.save_and_close_figure(
             figure=figure,
             figure_path=FRAMES_DIR / f"frame_{_frame_index:04d}.png",
             verbose=False,

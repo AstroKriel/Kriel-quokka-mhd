@@ -22,6 +22,7 @@ from jormi.ww_plots import (
     plot_data,
     style_figure,
 )
+from jormi.ww_types import bounds_types
 
 ## local
 from local_helpers import paper_style
@@ -52,7 +53,7 @@ FRAMES_DIR: Path = FIGURE_DIR / f"tracer-{IMAGE_NAME}-frames.gitignored"
 NUM_PIXELS: int = 512
 
 ## plotting details
-AXIS_BOUNDS: plot_data.AxisRanges = ((-0.5, 0.5), (-0.5, 0.5))
+AXIS_BOUNDS: tuple[tuple[float, float], tuple[float, float]] = ((-0.5, 0.5), (-0.5, 0.5))
 DOMAIN_WIDTH: float = 1.0
 FRAMES_PER_SECOND: int = 24
 
@@ -107,14 +108,19 @@ def render_tracer_image(
     *,
     positions: numpy_typing.NDArray[numpy.floating],
     tracer_colours: numpy_typing.NDArray[numpy.floating],
-) -> numpy_typing.NDArray[numpy.floating]:
-    """Image on a `NUM_PIXELS` square grid indexed [x, y, channel], each pixel taking the colour of its nearest tracer across the periodic boundaries."""
+) -> plot_data.RGBImage:
+    """Image on a `NUM_PIXELS` square grid with each channel indexed [x, y], each pixel taking the colour of its nearest tracer across the periodic boundaries."""
     wrapped_positions = numpy.mod(positions - AXIS_BOUNDS[0][0], DOMAIN_WIDTH)
     tracer_tree = spatial.KDTree(wrapped_positions, boxsize=DOMAIN_WIDTH)
     pixel_centres = (numpy.arange(NUM_PIXELS) + 0.5) * DOMAIN_WIDTH / NUM_PIXELS
     pixel_x0, pixel_x1 = numpy.meshgrid(pixel_centres, pixel_centres, indexing="ij")
     _, nearest_rows = tracer_tree.query(numpy.column_stack([pixel_x0.ravel(), pixel_x1.ravel()]))
-    return tracer_colours[nearest_rows].reshape(NUM_PIXELS, NUM_PIXELS, 3)
+    pixel_colours = tracer_colours[nearest_rows]
+    return plot_data.RGBImage(
+        red=pixel_colours[:, 0].reshape(NUM_PIXELS, NUM_PIXELS),
+        green=pixel_colours[:, 1].reshape(NUM_PIXELS, NUM_PIXELS),
+        blue=pixel_colours[:, 2].reshape(NUM_PIXELS, NUM_PIXELS),
+    )
 
 
 ##
@@ -128,14 +134,23 @@ def plot_frame(
     tracer_snapshot: TracerSnapshot,
     tracer_colours: numpy_typing.NDArray[numpy.floating],
 ) -> None:
-    plot_data.plot_2d_rgb_array(
+    plot_data.plot_2d_rgb_image(
         panel=panel,
-        rgb_array=render_tracer_image(
+        rgb_image=render_tracer_image(
             positions=tracer_snapshot.positions,
             tracer_colours=tracer_colours,
         ),
-        data_format="xy",
-        axis_ranges=AXIS_BOUNDS,
+        array_axes=plot_data.ArrayAxes(
+            data_format="xy",
+            axis0_bounds=bounds_types.StrictlyIncreasingBounds(
+                lower=AXIS_BOUNDS[0][0],
+                upper=AXIS_BOUNDS[0][1],
+            ),
+            axis1_bounds=bounds_types.StrictlyIncreasingBounds(
+                lower=AXIS_BOUNDS[1][0],
+                upper=AXIS_BOUNDS[1][1],
+            ),
+        ),
     )
     panel.set_axis_off()
 
@@ -174,7 +189,7 @@ def main() -> None:
             tracer_snapshot=_tracer_snapshot,
             tracer_colours=tracer_colours,
         )
-        manage_figure.save_figure(
+        manage_figure.save_and_close_figure(
             figure=figure,
             figure_path=FRAMES_DIR / f"frame_{_frame_index:04d}.png",
             verbose=False,

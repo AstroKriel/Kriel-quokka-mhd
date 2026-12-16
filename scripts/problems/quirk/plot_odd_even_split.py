@@ -233,7 +233,7 @@ def plot_paper_figure() -> None:
         variant_config=HYDRO_CONFIG,
     )
     add_legends(panel=panel)
-    manage_figure.save_figure(
+    manage_figure.save_and_close_figure(
         figure=figure,
         figure_path=PAPER_FIGURE_PATH,
     )
@@ -273,7 +273,7 @@ def plot_response_figure() -> None:
         labelright=True,
     )
     panel_grid[0, 1].yaxis.set_label_position("right")
-    manage_figure.save_figure(
+    manage_figure.save_and_close_figure(
         figure=figure,
         figure_path=RESPONSE_FIGURE_PATH,
     )

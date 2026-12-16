@@ -27,7 +27,7 @@ from jormi.ww_plots import (
     plot_data,
     style_figure,
 )
-from jormi.ww_types import box_positions
+from jormi.ww_types import bounds_types, box_positions
 from ww_quokka_sims.sim_io.field_diagnostics import slices
 from ww_quokka_sims.sim_io.snapshots import amr_box_layout
 
@@ -83,7 +83,7 @@ MOVIE_PATH: Path = FIGURE_DIR / "div-b-dynamic-refinement.mp4"
 FRAMES_DIR: Path = FIGURE_DIR / "div-b-dynamic-refinement-frames.gitignored"
 
 ## plotting details
-AXIS_BOUNDS: plot_data.AxisRanges = ((-1.5, 1.5), (-1.0, 1.0))
+AXIS_BOUNDS: tuple[tuple[float, float], tuple[float, float]] = ((-1.5, 1.5), (-1.0, 1.0))
 BOX_EDGE_LINESTYLE: str = "--"
 BOX_EDGE_LINEWIDTH_PT: float = 0.5
 FRAMES_PER_SECOND: int = 24
@@ -139,7 +139,7 @@ def load_box_layout(
 def compute_symmetric_bounds(
     *,
     fields: list[numpy_typing.NDArray[numpy.float64]],
-) -> tuple[float, float]:
+) -> bounds_types.IncreasingBounds:
     """Return symmetric bounds set by a percentile of the magnitude pooled over every field."""
     pooled_values = numpy.concatenate([numpy.ravel(_field) for _field in fields])
     bound = float(
@@ -148,7 +148,10 @@ def compute_symmetric_bounds(
             q=99.9,
         ),
     )
-    return (-bound, bound)
+    return bounds_types.IncreasingBounds(
+        lower=-bound,
+        upper=bound,
+    )
 
 
 ## copied from `plot_div_b_dynamic_refinement.py`
@@ -380,7 +383,7 @@ def plot_frame(
     scaled_divb_2d: numpy_typing.NDArray[numpy.floating],
     box_layout: SlicedBoxLayout,
     palette_config: add_color.DivergingPaletteConfig,
-    colorbar_bounds: tuple[float, float],
+    colorbar_bounds: bounds_types.IncreasingBounds,
     level_palette: color_palettes.ColorPalette,
     refined_levels: list[int],
 ) -> None:
@@ -390,9 +393,18 @@ def plot_frame(
     plot_data.plot_2d_array(
         panel=panel,
         array_2d=scaled_divb_2d,
-        data_format="xy",
-        axis_ranges=AXIS_BOUNDS,
-        colorbar_range=colorbar_bounds,
+        array_axes=plot_data.ArrayAxes(
+            data_format="xy",
+            axis0_bounds=bounds_types.StrictlyIncreasingBounds(
+                lower=AXIS_BOUNDS[0][0],
+                upper=AXIS_BOUNDS[0][1],
+            ),
+            axis1_bounds=bounds_types.StrictlyIncreasingBounds(
+                lower=AXIS_BOUNDS[1][0],
+                upper=AXIS_BOUNDS[1][1],
+            ),
+        ),
+        colorbar_bounds=colorbar_bounds,
         palette_config=palette_config,
         add_colorbar=False,
     )
@@ -436,7 +448,7 @@ def plot_frame(
         panels=panel,
         palette=add_color.make_palette(
             config=palette_config,
-            value_range=colorbar_bounds,
+            value_bounds=colorbar_bounds,
         ),
         label=r"$10^{16} \ (\nabla \cdot \vec{b})$",
         colorbar_side="top",
@@ -482,14 +494,23 @@ def main() -> None:
     level_palette = add_color.make_palette(
         config=add_color.SequentialPaletteConfig(
             palette_name="cmr.dusk_r",
-            palette_range=(0.25, 0.65),
+            palette_bounds=bounds_types.IncreasingBounds(
+                lower=0.25,
+                upper=0.65,
+            ),
         ),
-        value_range=(refined_levels[0], refined_levels[-1]),
+        value_bounds=bounds_types.IncreasingBounds(
+            lower=float(refined_levels[0]),
+            upper=float(refined_levels[-1]),
+        ),
     )
     palette_config = add_color.DivergingPaletteConfig(
         mid_value=0.0,
         palette_name="cmr.prinsenvlag",
-        palette_range=(0.15, 0.85),
+        palette_bounds=bounds_types.IncreasingBounds(
+            lower=0.15,
+            upper=0.85,
+        ),
     )
     for _frame_index, _field_slice in enumerate(field_slice_series):
         figure, panel = manage_figure.create_figure(
@@ -509,7 +530,7 @@ def main() -> None:
             level_palette=level_palette,
             refined_levels=refined_levels,
         )
-        manage_figure.save_figure(
+        manage_figure.save_and_close_figure(
             figure=figure,
             figure_path=FRAMES_DIR / f"frame_{_frame_index:04d}.png",
             verbose=False,

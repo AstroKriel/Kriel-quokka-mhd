@@ -5,7 +5,6 @@
 ##
 
 ## personal
-from jormi.ww_io import manage_log
 from jormi.ww_plots import style_figure
 
 ##
@@ -68,11 +67,10 @@ def setup_plotting_script(
     figure_params: style_figure.FigureParams = FIGURE_PARAMS,
 ) -> None:
     """
-    Apply the paper log formatting and figure style; call once at the start of `main` in each script.
+    Apply the paper figure style; call once at the start of `main` in each script.
 
     A script that fine-tunes the style passes `dataclasses.replace(FIGURE_PARAMS, ...)`.
     """
-    manage_log.set_block_width_mode(mode=manage_log.BlockWidthMode.PRACTICAL)
     style_figure.set_figure_params(figure_params=figure_params)
 
 

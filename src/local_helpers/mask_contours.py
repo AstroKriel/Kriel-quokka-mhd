@@ -11,7 +11,7 @@ from numpy import typing as numpy_typing
 
 ## personal
 from jormi.ww_arrays import mask_2d_arrays
-from jormi.ww_plots import manage_figure, plot_data
+from jormi.ww_plots import manage_figure
 from jormi.ww_types import box_positions
 from jormi.ww_validation import validate_box_positions
 
@@ -31,7 +31,7 @@ def _mask_sarray_slice(
 def plot_comparison_contours(
     *,
     panel: manage_figure.Panel,
-    axis_bounds: plot_data.AxisRanges,
+    axis_bounds: tuple[tuple[float, float], tuple[float, float]],
     upper_sarray: numpy_typing.NDArray[numpy.floating],
     lower_sarray: numpy_typing.NDArray[numpy.floating],
     contour_value: float,

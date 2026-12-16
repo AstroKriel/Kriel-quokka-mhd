@@ -345,7 +345,7 @@ def main() -> None:
         labelright=True,
     )
     panel_grid[0, 1].yaxis.set_label_position("right")
-    manage_figure.save_figure(
+    manage_figure.save_and_close_figure(
         figure=figure,
         figure_path=FIGURE_PATH,
     )

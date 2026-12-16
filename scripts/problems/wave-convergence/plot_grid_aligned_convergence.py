@@ -15,12 +15,9 @@ import numpy
 from numpy import typing as numpy_typing
 
 ## personal
+from huginn import manage_log
 from jormi.ww_data import fit_series
-from jormi.ww_io import (
-    csv_io,
-    manage_io,
-    manage_log,
-)
+from jormi.ww_io import csv_io, manage_io
 from jormi.ww_plots import (
     annotate_panel,
     manage_figure,
@@ -194,8 +191,8 @@ class ConvergenceSeries:
         *,
         param_name: str,
     ) -> None:
-        validate_arrays.ensure_nonempty(array, param_name=param_name)
-        validate_arrays.ensure_finite(array, param_name=param_name)
+        validate_arrays.ensure_nonempty_array(array, param_name=param_name)
+        validate_arrays.ensure_finite_array(array, param_name=param_name)
         validate_arrays.ensure_1d(array, param_name=param_name)
 
 
@@ -260,9 +257,12 @@ def load_grouped_data_series(
                 )
                 data_path = data_dir / sim.as_tag / wave_config.wave_data_file_name
                 if not data_path.is_file():
-                    manage_log.log_warning(text=f"missing: {data_path}")
+                    manage_log.log_outcome(
+                        text=f"missing: {data_path}",
+                        status=manage_log.OutcomeStatus.WARNING,
+                    )
                     continue
-                data_table = csv_io.read_csv_file_into_dict(
+                data_table = csv_io.load_csv_file_as_dict(
                     data_path,
                     verbose=False,
                 )
@@ -330,7 +330,7 @@ def overlay_reference_slope(
     y_ppm = numpy.log10(data_series_ppm.error[anchor_index])
     y_ppm_ep = numpy.log10(data_series_ppm_ep.error[anchor_index])
     y_anchor = 0.5 * (y_ppm + y_ppm_ep)
-    intercept = fit_series.get_linear_intercept(
+    intercept = fit_series.compute_linear_intercept(
         slope=reference_slope,
         x_ref=x_anchor,
         y_ref=y_anchor,
@@ -491,7 +491,7 @@ def main() -> None:
         label=r"$\log_{10} (\mbox{relative error})$",
         side=box_positions.Positions.Side.Left,
     )
-    manage_figure.save_figure(
+    manage_figure.save_and_close_figure(
         figure=figure,
         figure_path=FIGURE_PATH,
     )

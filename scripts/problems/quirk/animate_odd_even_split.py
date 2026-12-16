@@ -205,7 +205,7 @@ def main() -> None:
             uncorrected_snapshot=_uncorrected_snapshot,
             corrected_snapshot=corrected_snapshot,
         )
-        manage_figure.save_figure(
+        manage_figure.save_and_close_figure(
             figure=figure,
             figure_path=FRAMES_DIR / f"frame_{_frame_index:04d}.png",
             verbose=False,

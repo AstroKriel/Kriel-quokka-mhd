@@ -18,7 +18,7 @@ from matplotlib import ticker as mpl_ticker
 from numpy import typing as numpy_typing
 
 ## personal
-from jormi.ww_arrays import compute_array_stats
+from jormi.ww_arrays import guard_nonfinite_values
 from jormi.ww_plots import (
     add_color,
     annotate_panel,
@@ -26,7 +26,7 @@ from jormi.ww_plots import (
     plot_data,
     style_figure,
 )
-from jormi.ww_types import box_positions
+from jormi.ww_types import bounds_types, box_positions
 from ww_quokka_sims.sim_io.snapshots import find_snapshots
 
 ## local
@@ -86,11 +86,21 @@ class ZoomRegion:
         )
 
     @property
-    def unwrapped_axis_ranges(
+    def unwrapped_array_axes(
         self,
-    ) -> plot_data.AxisRanges:
-        """Ranges that run on past the domain edge, rather than wrapping, so a zoom plots as one continuous patch."""
-        return ((self.x_lo, self.x_lo + self.x_extent), (self.y_lo, self.y_lo + self.y_extent))
+    ) -> plot_data.ArrayAxes:
+        """Bounds that run on past the domain edge, rather than wrapping, so a zoom plots as one continuous patch."""
+        return plot_data.ArrayAxes(
+            data_format="xy",
+            axis0_bounds=bounds_types.StrictlyIncreasingBounds(
+                lower=self.x_lo,
+                upper=self.x_lo + self.x_extent,
+            ),
+            axis1_bounds=bounds_types.StrictlyIncreasingBounds(
+                lower=self.y_lo,
+                upper=self.y_lo + self.y_extent,
+            ),
+        )
 
     @property
     def aspect_ratio(
@@ -116,7 +126,7 @@ PALETTE_NAME: str = "cmr.ocean"
 COLORBAR_PERCENTILES: tuple[float, float] = (1.0, 99.9)
 RULER_TICK_STEP: float = 0.05
 RULER_LABEL_STEP: float = 0.25
-DOMAIN_BOUNDS: plot_data.AxisRanges = ((-0.5, 0.5), (-0.5, 0.5))
+DOMAIN_BOUNDS: tuple[tuple[float, float], tuple[float, float]] = ((-0.5, 0.5), (-0.5, 0.5))
 FULL_REGION: ZoomRegion = ZoomRegion(
     x_lo=DOMAIN_BOUNDS[0][0],
     x_hi=DOMAIN_BOUNDS[0][1],
@@ -157,7 +167,7 @@ def load_log10_field(
     """Load the slice in `slice_path` as log10 of its amplitude."""
     with numpy.load(slice_path) as data:
         print(f"sim_time = {float(data['sim_time']):.4f}")
-        return compute_array_stats.compute_safe_log10(numpy.abs(data["sarray_2d"]))
+        return guard_nonfinite_values.compute_safe_log10(numpy.abs(data["sarray_2d"]))
 
 
 def compute_wrapped_extent(
@@ -238,7 +248,7 @@ def plot_region(
     panel: manage_figure.Panel,
     sarray_2d: numpy_typing.NDArray[numpy.floating],
     zoom_region: ZoomRegion,
-    colorbar_range: tuple[float, float],
+    colorbar_bounds: bounds_types.IncreasingBounds,
 ) -> None:
     plot_data.plot_2d_array(
         panel=panel,
@@ -247,12 +257,11 @@ def plot_region(
                 sarray_2d=sarray_2d,
                 zoom_region=zoom_region,
             ),
-            colorbar_range[0],
-            colorbar_range[1],
+            colorbar_bounds.lower,
+            colorbar_bounds.upper,
         ),
-        data_format="xy",
-        axis_ranges=zoom_region.unwrapped_axis_ranges,
-        colorbar_range=colorbar_range,
+        array_axes=zoom_region.unwrapped_array_axes,
+        colorbar_bounds=colorbar_bounds,
         palette_config=add_color.SequentialPaletteConfig(palette_name=PALETTE_NAME),
         add_colorbar=False,
     )
@@ -317,7 +326,7 @@ def overlay_zoomin_box(
 def add_region_label(
     *,
     panel: manage_figure.Panel,
-    box_piece: plot_data.AxisRanges,
+    box_piece: tuple[tuple[float, float], tuple[float, float]],
     region_label: str,
     text_size_pt: float,
 ) -> None:
@@ -364,8 +373,11 @@ def main() -> None:
         target_time=TARGET_TIME,
     )
     log10_field = load_log10_field(slice_path=slice_path)
-    colorbar_bounds = numpy.nanpercentile(log10_field, COLORBAR_PERCENTILES)
-    colorbar_range = (float(colorbar_bounds[0]), float(colorbar_bounds[1]))
+    colorbar_percentiles = numpy.nanpercentile(log10_field, COLORBAR_PERCENTILES)
+    colorbar_bounds = bounds_types.IncreasingBounds(
+        lower=float(colorbar_percentiles[0]),
+        upper=float(colorbar_percentiles[1]),
+    )
     labeled_zoom_regions = [
         (f"region-{_region_number}", _zoom_region) for _region_number, _zoom_region in enumerate(ZOOM_REGIONS, start=1)
     ]
@@ -375,10 +387,10 @@ def main() -> None:
             panel=panel,
             sarray_2d=log10_field,
             zoom_region=_zoom_region,
-            colorbar_range=colorbar_range,
+            colorbar_bounds=colorbar_bounds,
         )
         panel.set_axis_off()
-        manage_figure.save_figure(
+        manage_figure.save_and_close_figure(
             figure=figure,
             figure_path=FIGURE_DIR / f"{FIGURE_NAME}-zoomin={_region_label}.png",
         )
@@ -392,7 +404,7 @@ def main() -> None:
         panel=panel,
         sarray_2d=log10_field,
         zoom_region=FULL_REGION,
-        colorbar_range=colorbar_range,
+        colorbar_bounds=colorbar_bounds,
     )
     for _region_label, _zoom_region in labeled_zoom_regions:
         overlay_zoomin_box(
@@ -401,7 +413,7 @@ def main() -> None:
             region_label=_region_label,
         )
     add_domain_rulers(panel=panel)
-    manage_figure.save_figure(
+    manage_figure.save_and_close_figure(
         figure=figure,
         figure_path=FIGURE_DIR / f"{FIGURE_NAME}-zoomins-index.png",
     )

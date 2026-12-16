@@ -57,7 +57,7 @@ def load_energy_time_series(
     times = []
     energies = []
     for file_path in file_paths[1:]:
-        data = json_io.read_json_file_into_dict(file_path, verbose=False)
+        data = json_io.load_json_file_as_dict(file_path, verbose=False)
         position = numpy.asarray(data["position"])
         field_value = numpy.asarray(data["field_comps"][component]["field_value"])
         deviation_squared = (field_value - field_value.mean())**2
@@ -276,7 +276,7 @@ def main() -> None:
         r"{\int (b_0 - \langle b_0 \rangle)^2 \mathrm{d}x_0}"
         r"\right)$",
     )
-    manage_figure.save_figure(
+    manage_figure.save_and_close_figure(
         figure=figure,
         figure_path=FIGURE_PATH,
     )

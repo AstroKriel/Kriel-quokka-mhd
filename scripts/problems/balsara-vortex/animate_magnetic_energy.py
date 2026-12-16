@@ -16,7 +16,7 @@ import numpy
 from numpy import typing as numpy_typing
 
 ## personal
-from jormi.ww_arrays import compute_array_stats
+from jormi.ww_arrays import guard_nonfinite_values
 from jormi.ww_io import manage_io
 from jormi.ww_plots import (
     add_color,
@@ -25,7 +25,7 @@ from jormi.ww_plots import (
     plot_data,
     style_figure,
 )
-from jormi.ww_types import box_positions
+from jormi.ww_types import bounds_types, box_positions
 
 ## local
 from local_helpers import paper_style
@@ -72,10 +72,26 @@ BACKGROUND_DENSITY: float = 1.0
 DOMAIN_WIDTH: float = 10.0
 
 ## plotting details
-AXIS_BOUNDS: plot_data.AxisRanges = ((-5.0, 5.0), (-5.0, 5.0))
+ARRAY_AXES: plot_data.ArrayAxes = plot_data.ArrayAxes(
+    data_format="ij",
+    axis0_bounds=bounds_types.StrictlyIncreasingBounds(
+        lower=-5.0,
+        upper=5.0,
+    ),
+    axis1_bounds=bounds_types.StrictlyIncreasingBounds(
+        lower=-5.0,
+        upper=5.0,
+    ),
+)
 PALETTE_NAME: str = "cmr.horizon_r"
-PALETTE_RANGE: tuple[float, float] = (0.0, 1.0)
-VALUE_RANGE: tuple[float, float] = (-10.0, -3.5)
+PALETTE_BOUNDS: bounds_types.IncreasingBounds = bounds_types.IncreasingBounds(
+    lower=0.0,
+    upper=1.0,
+)
+VALUE_BOUNDS: bounds_types.IncreasingBounds = bounds_types.IncreasingBounds(
+    lower=-10.0,
+    upper=-3.5,
+)
 COLORBAR_LABEL: str = r"$\log_{10}(b^2 / 2)$"
 FRAMES_PER_SECOND: int = 24
 
@@ -144,13 +160,12 @@ def plot_frame(
     text_size_pt = style_figure.get_figure_params().text_size_params.axis_label_size_pt
     plot_data.plot_2d_array(
         panel=panel,
-        array_2d=compute_array_stats.compute_safe_log10(array_2d),
-        data_format="ij",
-        axis_ranges=AXIS_BOUNDS,
-        colorbar_range=VALUE_RANGE,
+        array_2d=guard_nonfinite_values.compute_safe_log10(array_2d),
+        array_axes=ARRAY_AXES,
+        colorbar_bounds=VALUE_BOUNDS,
         palette_config=add_color.SequentialPaletteConfig(
             palette_name=PALETTE_NAME,
-            palette_range=PALETTE_RANGE,
+            palette_bounds=PALETTE_BOUNDS,
         ),
         add_colorbar=False,
     )
@@ -181,9 +196,9 @@ def plot_frame(
         palette=add_color.make_palette(
             config=add_color.SequentialPaletteConfig(
                 palette_name=PALETTE_NAME,
-                palette_range=PALETTE_RANGE,
+                palette_bounds=PALETTE_BOUNDS,
             ),
-            value_range=VALUE_RANGE,
+            value_bounds=VALUE_BOUNDS,
         ),
         label=COLORBAR_LABEL,
         colorbar_side="right",
@@ -225,7 +240,7 @@ def animate_run(
             num_crossings=sim_time / crossing_time,
             vortex_mach=vortex_mach,
         )
-        manage_figure.save_figure(
+        manage_figure.save_and_close_figure(
             figure=figure,
             figure_path=frames_dir / f"frame_{_frame_index:04d}.png",
             verbose=False,

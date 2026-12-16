@@ -374,7 +374,7 @@ def main() -> None:
             reference_snapshot=reference_snapshot,
             axis_y_ranges=axis_y_ranges,
         )
-        manage_figure.save_figure(
+        manage_figure.save_and_close_figure(
             figure=figure,
             figure_path=FRAMES_DIR / f"frame_{_frame_index:04d}.png",
             verbose=False,

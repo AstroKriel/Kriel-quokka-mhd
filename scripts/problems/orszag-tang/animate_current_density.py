@@ -15,7 +15,7 @@ from matplotlib import ticker as mpl_ticker
 from numpy import typing as numpy_typing
 
 ## personal
-from jormi.ww_arrays import compute_array_stats
+from jormi.ww_arrays import guard_nonfinite_values
 from jormi.ww_io import manage_io
 from jormi.ww_plots import (
     add_color,
@@ -24,7 +24,7 @@ from jormi.ww_plots import (
     plot_data,
     style_figure,
 )
-from jormi.ww_types import box_positions
+from jormi.ww_types import bounds_types, box_positions
 
 ## local
 from local_helpers import paper_style, plot_slices
@@ -53,13 +53,19 @@ FRAMES_DIR: Path = FIGURE_DIR / "current-density-frames.gitignored"
 NUM_CELLS: int = 1024
 
 ## plotting details
-AXIS_BOUNDS: plot_data.AxisRanges = ((-0.5, 0.5), (-0.5, 0.5))
+AXIS_BOUNDS: tuple[tuple[float, float], tuple[float, float]] = ((-0.5, 0.5), (-0.5, 0.5))
 MAJOR_TICK_STEP: float = 0.25
 MINOR_TICK_STEP: float = 0.05
 LABELED_TICK_VALUES: tuple[float, ...] = (-0.25, 0.25)
 PALETTE_NAME: str = "cmr.wildfire_r"
-PALETTE_RANGE: tuple[float, float] = (0.2, 1.0)
-COLORBAR_BOUNDS: tuple[float, float] = (-2.1, -0.35)
+PALETTE_BOUNDS: bounds_types.IncreasingBounds = bounds_types.IncreasingBounds(
+    lower=0.2,
+    upper=1.0,
+)
+COLORBAR_BOUNDS: bounds_types.IncreasingBounds = bounds_types.IncreasingBounds(
+    lower=-2.1,
+    upper=-0.35,
+)
 COLORBAR_LABEL: str = r"$\log_{10} \left( \Delta x \, |\nabla \times \vec{b}| \right)$"
 COLORBAR_GAP_PT: float = 2.5
 FRAMES_PER_SECOND: int = 24
@@ -85,7 +91,7 @@ def load_current_density_series(
             current_density_series.append(
                 CurrentDensitySlice(
                     sim_time=float(data["sim_time"]),
-                    log10_scaled_current_density=compute_array_stats.compute_safe_log10(cell_size * numpy.abs(sarray_2d)),
+                    log10_scaled_current_density=guard_nonfinite_values.compute_safe_log10(cell_size * numpy.abs(sarray_2d)),
                 ),
             )
     return sorted(current_density_series, key=lambda _current_density_slice: _current_density_slice.sim_time)
@@ -125,15 +131,24 @@ def plot_current_density(
 ) -> None:
     palette_config = add_color.SequentialPaletteConfig(
         palette_name=PALETTE_NAME,
-        palette_range=PALETTE_RANGE,
+        palette_bounds=PALETTE_BOUNDS,
     )
-    clipped_sarray_2d = numpy.clip(log10_scaled_current_density, COLORBAR_BOUNDS[0], COLORBAR_BOUNDS[1])
+    clipped_sarray_2d = numpy.clip(log10_scaled_current_density, COLORBAR_BOUNDS.lower, COLORBAR_BOUNDS.upper)
     plot_data.plot_2d_array(
         panel=panel,
         array_2d=clipped_sarray_2d,
-        data_format="xy",
-        axis_ranges=AXIS_BOUNDS,
-        colorbar_range=COLORBAR_BOUNDS,
+        array_axes=plot_data.ArrayAxes(
+            data_format="xy",
+            axis0_bounds=bounds_types.StrictlyIncreasingBounds(
+                lower=AXIS_BOUNDS[0][0],
+                upper=AXIS_BOUNDS[0][1],
+            ),
+            axis1_bounds=bounds_types.StrictlyIncreasingBounds(
+                lower=AXIS_BOUNDS[1][0],
+                upper=AXIS_BOUNDS[1][1],
+            ),
+        ),
+        colorbar_bounds=COLORBAR_BOUNDS,
         palette_config=palette_config,
         add_colorbar=False,
     )
@@ -142,7 +157,7 @@ def plot_current_density(
         panels=panel,
         palette=add_color.make_palette(
             config=palette_config,
-            value_range=COLORBAR_BOUNDS,
+            value_bounds=COLORBAR_BOUNDS,
         ),
         label=COLORBAR_LABEL,
         colorbar_side="top",
@@ -209,7 +224,7 @@ def main() -> None:
             panel=panel,
             current_density_slice=_current_density_slice,
         )
-        manage_figure.save_figure(
+        manage_figure.save_and_close_figure(
             figure=figure,
             figure_path=FRAMES_DIR / f"frame_{_frame_index:04d}.png",
             verbose=False,

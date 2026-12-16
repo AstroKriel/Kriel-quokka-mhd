@@ -10,6 +10,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "aegir",
+    "huginn",
     "jormi",
     "numpy>=2.3.2",
     "pandas>=3.0.0",
@@ -20,13 +21,14 @@ dependencies = [
 
 [tool.uv.sources]
 aegir = { git = "https://github.com/AstroKriel/MHDRiemannSolver.git", rev = "975cc7ed18dfba9dc9e7967ff721d2ccdf6dea1d" }
-jormi = { git = "https://github.com/AstroKriel/PythonHelpers.git", rev = "c112f51acb32c07c2f01e31861fdc824256e3159" }
-ww-quokka-sims = { git = "https://github.com/AstroKriel/WWQuokkaSims.git", rev = "9ff02d4a4f58926e6d75975d4c7053c0f450ef64" }
+huginn = { git = "https://github.com/AstroKriel/TerminalInterface.git", rev = "a945ffb858b47415d7328f60ecab85616bd423a8" }
+jormi = { git = "https://github.com/AstroKriel/PythonHelpers.git", rev = "2e667832eca6e8474d57cb019a8e2d336987559a" }
+ww-quokka-sims = { git = "https://github.com/AstroKriel/WWQuokkaSims.git", rev = "69117d104ef5037bb844cd78774a9ab0c1a93633" }
 
 ## ww-quokka-sims pins its own jormi; the override makes every package use the one above
 [tool.uv]
 override-dependencies = [
-    "jormi @ git+https://github.com/AstroKriel/PythonHelpers.git@c112f51acb32c07c2f01e31861fdc824256e3159",
+    "jormi @ git+https://github.com/AstroKriel/PythonHelpers.git@2e667832eca6e8474d57cb019a8e2d336987559a",
 ]
 
 ##

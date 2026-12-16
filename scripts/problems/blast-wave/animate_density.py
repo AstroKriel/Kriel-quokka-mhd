@@ -25,7 +25,7 @@ from jormi.ww_plots import (
     plot_data,
     style_figure,
 )
-from jormi.ww_types import box_positions
+from jormi.ww_types import bounds_types, box_positions
 
 ## local
 from local_helpers import paper_style, plot_slices
@@ -54,14 +54,17 @@ FRAMES_DIR: Path = FIGURE_DIR / "density-frames.gitignored"
 NUM_CELLS: int = 128
 
 ## plotting details
-AXIS_BOUNDS: plot_data.AxisRanges = ((-0.5, 0.5), (-0.5, 0.5))
+AXIS_BOUNDS: tuple[tuple[float, float], tuple[float, float]] = ((-0.5, 0.5), (-0.5, 0.5))
 MAJOR_TICK_STEP: float = 0.25
 MINOR_TICK_STEP: float = 0.05
 LABELED_TICK_VALUES: tuple[float, ...] = (-0.25, 0.25)
 CONTOUR_LEVELS: tuple[float, ...] = (-0.0075, 0.0075)
 CONTOUR_COLORS: tuple[str, ...] = ("blue", "red")
 PALETTE_NAME: str = "blue-white-red"
-COLORBAR_BOUNDS: tuple[float, float] = (-0.8, 0.55)
+COLORBAR_BOUNDS: bounds_types.IncreasingBounds = bounds_types.IncreasingBounds(
+    lower=-0.8,
+    upper=0.55,
+)
 FRAMES_PER_SECOND: int = 24
 
 ##
@@ -144,23 +147,30 @@ def mark_contour_levels_on_cbar(
 
 
 ## copied from `plot_resolution_comparison.py`
-def compute_zero_centred_palette_range(
+def compute_zero_centred_palette_bounds(
     *,
-    value_range: tuple[float, float],
-) -> tuple[float, float]:
+    value_bounds: bounds_types.IncreasingBounds,
+) -> bounds_types.IncreasingBounds:
     """
-    Return a `palette_range` that puts `value=0` at the centre of the colormap (0.5) via a single
+    Return `palette_bounds` that put `value=0` at the centre of the colormap (0.5) via a single
     linear map (no piecewise/stretched norm): the palette end on the smaller-magnitude side of
     zero is pulled in from its natural extreme (0.0 or 1.0); the larger-magnitude side keeps its
     full extreme.
     """
-    value_lo, value_hi = value_range
+    value_lo = value_bounds.lower
+    value_hi = value_bounds.upper
     if not (value_lo < 0.0 < value_hi):
-        raise ValueError(f"`value_range` must straddle zero, got {value_range}.")
+        raise ValueError(f"`value_bounds` must straddle zero, got {value_bounds}.")
     zero_fraction = -value_lo / (value_hi - value_lo)
     if zero_fraction >= 0.5:
-        return (0.0, 0.5 / zero_fraction)
-    return ((0.5 - zero_fraction) / (1.0 - zero_fraction), 1.0)
+        return bounds_types.IncreasingBounds(
+            lower=0.0,
+            upper=0.5 / zero_fraction,
+        )
+    return bounds_types.IncreasingBounds(
+        lower=(0.5 - zero_fraction) / (1.0 - zero_fraction),
+        upper=1.0,
+    )
 
 
 ## copied from `plot_resolution_comparison.py`
@@ -204,9 +214,18 @@ def plot_frame(
     plot_data.plot_2d_array(
         panel=panel,
         array_2d=density_slice.log10_density,
-        data_format="xy",
-        axis_ranges=AXIS_BOUNDS,
-        colorbar_range=COLORBAR_BOUNDS,
+        array_axes=plot_data.ArrayAxes(
+            data_format="xy",
+            axis0_bounds=bounds_types.StrictlyIncreasingBounds(
+                lower=AXIS_BOUNDS[0][0],
+                upper=AXIS_BOUNDS[0][1],
+            ),
+            axis1_bounds=bounds_types.StrictlyIncreasingBounds(
+                lower=AXIS_BOUNDS[1][0],
+                upper=AXIS_BOUNDS[1][1],
+            ),
+        ),
+        colorbar_bounds=COLORBAR_BOUNDS,
         palette_config=palette_config,
         add_colorbar=False,
     )
@@ -239,7 +258,7 @@ def plot_frame(
         panels=panel,
         palette=add_color.make_palette(
             config=palette_config,
-            value_range=COLORBAR_BOUNDS,
+            value_bounds=COLORBAR_BOUNDS,
         ),
         label=r"$\log_{10}(\rho / \rho_\mathrm{bg})$",
         colorbar_side="top",
@@ -262,7 +281,7 @@ def main() -> None:
     )
     palette_config = add_color.SequentialPaletteConfig(
         palette_name=PALETTE_NAME,
-        palette_range=compute_zero_centred_palette_range(value_range=COLORBAR_BOUNDS),
+        palette_bounds=compute_zero_centred_palette_bounds(value_bounds=COLORBAR_BOUNDS),
     )
     density_series = load_density_series(extracted_dir=EXTRACTED_DIR)
     for _frame_index, _density_slice in enumerate(density_series):
@@ -277,7 +296,7 @@ def main() -> None:
             density_slice=_density_slice,
             palette_config=palette_config,
         )
-        manage_figure.save_figure(
+        manage_figure.save_and_close_figure(
             figure=figure,
             figure_path=FRAMES_DIR / f"frame_{_frame_index:04d}.png",
             verbose=False,

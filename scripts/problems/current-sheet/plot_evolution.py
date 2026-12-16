@@ -23,7 +23,7 @@ from jormi.ww_plots import (
     plot_data,
     style_figure,
 )
-from jormi.ww_types import box_positions
+from jormi.ww_types import bounds_types, box_positions
 from ww_quokka_sims.sim_io.snapshots import find_snapshots
 
 ## local
@@ -57,7 +57,17 @@ FIGURE_PATH = ROOT_DIR / "figures/problems/current-sheet/current-density-evoluti
 TARGET_TIMES = (0.0, 0.5, 3.0, 10.0)
 
 ## plotting details
-AXIS_BOUNDS: plot_data.AxisRanges = ((-0.5, 0.5), (-0.5, 0.5))
+ARRAY_AXES: plot_data.ArrayAxes = plot_data.ArrayAxes(
+    data_format="xy",
+    axis0_bounds=bounds_types.StrictlyIncreasingBounds(
+        lower=-0.5,
+        upper=0.5,
+    ),
+    axis1_bounds=bounds_types.StrictlyIncreasingBounds(
+        lower=-0.5,
+        upper=0.5,
+    ),
+)
 LABELED_TICK_VALUES = (-0.25, 0.25)
 
 ##
@@ -155,16 +165,18 @@ def main() -> None:
         compute_upper_bound_value(slice_values=data_slice.current_density) for data_slice in data_slices
     )
     shared_log10_upper_bound_value = float(numpy.log10(1.0 + shared_upper_bound_value))
-    shared_log10_bounds = (-shared_log10_upper_bound_value, shared_log10_upper_bound_value)
+    shared_log10_bounds = bounds_types.IncreasingBounds(
+        lower=-shared_log10_upper_bound_value,
+        upper=shared_log10_upper_bound_value,
+    )
     for panel_index, data_panel in enumerate(data_panels):
         row_index, col_index = divmod(panel_index, num_cols)
         panel = panel_grid[row_index, col_index]
         plot_data.plot_2d_array(
             panel=panel,
             array_2d=compute_signed_log10(data_panel.data_slice.current_density),
-            data_format="xy",
-            axis_ranges=AXIS_BOUNDS,
-            colorbar_range=shared_log10_bounds,
+            array_axes=ARRAY_AXES,
+            colorbar_bounds=shared_log10_bounds,
             palette_config=palette_config,
             add_colorbar=False,
         )
@@ -200,7 +212,7 @@ def main() -> None:
         )
     palette = add_color.make_palette(
         config=palette_config,
-        value_range=shared_log10_bounds,
+        value_bounds=shared_log10_bounds,
     )
     add_color.add_colorbar(
         panels=panel_grid,
@@ -219,7 +231,7 @@ def main() -> None:
         label=r"$x_1$",
         side=box_positions.Positions.Side.Left,
     )
-    manage_figure.save_figure(
+    manage_figure.save_and_close_figure(
         figure=figure,
         figure_path=FIGURE_PATH,
     )

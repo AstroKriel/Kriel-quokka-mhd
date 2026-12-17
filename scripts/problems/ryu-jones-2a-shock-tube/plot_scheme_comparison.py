@@ -145,7 +145,7 @@ def load_sim_profiles(
 
 
 def compute_exact_profiles() -> ShockTubeProfiles:
-    left_state = mhd_state.PrimitiveState(
+    left_primitive_state = mhd_state.PrimitiveState(
         density=1.08,
         velocity_normal=1.2,
         velocity_transverse_1=0.01,
@@ -154,21 +154,22 @@ def compute_exact_profiles() -> ShockTubeProfiles:
         magnetic_field_transverse_2=PROBLEM_SETUP.magnetic_field_normal,
         pressure=0.95,
     )
-    right_state = mhd_state.PrimitiveState(
+    right_primitive_state = mhd_state.PrimitiveState(
         density=1.0,
         velocity_normal=0.0,
         velocity_transverse_1=0.0,
         velocity_transverse_2=0.0,
         magnetic_field_transverse_1=1.1283791670955125,
-        magnetic_field_transverse_2=left_state.magnetic_field_transverse_2,
+        magnetic_field_transverse_2=left_primitive_state.magnetic_field_transverse_2,
         pressure=1.0,
     )
-    riemann_solution = exact_solution.solve_riemann_problem(
-        left_state=left_state,
-        right_state=right_state,
+    riemann_problem = exact_solution.RiemannProblem(
+        left_primitive_state=left_primitive_state,
+        right_primitive_state=right_primitive_state,
         magnetic_field_normal=PROBLEM_SETUP.magnetic_field_normal,
         gamma=PROBLEM_SETUP.gamma,
     )
+    riemann_solution = exact_solution.solve_riemann_problem(riemann_problem=riemann_problem)
     example_sim_dir = DATASET_DIR / "hlld" / shock_tubes.get_sim_tag(
         emf_compute_tag=shock_tubes.EMFComputeScheme.Q26.as_tag,
         emf_averaging_tag=shock_tubes.EMFAveragingScheme.B25.as_tag,
@@ -199,7 +200,7 @@ def compute_exact_profiles() -> ShockTubeProfiles:
             field_value=numpy.array(
                 [
                     mhd_state.compute_total_energy(
-                        state=_solution,
+                        primitive_state=_solution,
                         magnetic_field_normal=PROBLEM_SETUP.magnetic_field_normal,
                         gamma=PROBLEM_SETUP.gamma,
                     ) for _solution in sampled_solution

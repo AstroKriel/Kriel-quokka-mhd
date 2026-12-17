@@ -16,7 +16,11 @@ import numpy
 from numpy import typing as numpy_typing
 
 ## personal
-from aegir import exact_solution, mhd_state
+from aegir import (
+    exact_solution,
+    mhd_state,
+    reference_problems,
+)
 from jormi.ww_fields import cartesian_axes
 from jormi.ww_io import manage_io
 from jormi.ww_plots import (
@@ -52,21 +56,10 @@ class ProblemSetup:
     """Physical setup parameters mirrored from the TOML config of the quokka simulation."""
 
     discontinuity_position: float
-    magnetic_field_normal: float
-    gamma: float
 
     def __post_init__(
         self,
     ) -> None:
-        validate_types.ensure_finite_float(
-            param=self.magnetic_field_normal,
-            param_name="magnetic_field_normal",
-        )
-        validate_types.ensure_finite_float(
-            param=self.gamma,
-            param_name="gamma",
-            require_positive=True,
-        )
         validate_types.ensure_in_bounds(
             param=self.discontinuity_position,
             min_value=0.0,
@@ -87,11 +80,7 @@ FIGURE_PATH: Path = ROOT_DIR / "figures/problems/ryu-jones-2a-shock-tube/num_cel
 ## the blank row between the emf compute and emf averaging legend entries is drawn at this fraction of the legend text size
 EMF_LEGEND_GAP_TEXT_SCALE: float = 0.65
 
-PROBLEM_SETUP: ProblemSetup = ProblemSetup(
-    discontinuity_position=0.5,
-    magnetic_field_normal=0.5641895835477562,
-    gamma=5.0 / 3.0,
-)
+PROBLEM_SETUP: ProblemSetup = ProblemSetup(discontinuity_position=0.5)
 
 ##
 ## === HELPER FUNCTIONS
@@ -145,30 +134,7 @@ def load_sim_profiles(
 
 
 def compute_exact_profiles() -> ShockTubeProfiles:
-    left_primitive_state = mhd_state.PrimitiveState(
-        density=1.08,
-        velocity_normal=1.2,
-        velocity_transverse_1=0.01,
-        velocity_transverse_2=0.5,
-        magnetic_field_transverse_1=1.0155412503859613,
-        magnetic_field_transverse_2=PROBLEM_SETUP.magnetic_field_normal,
-        pressure=0.95,
-    )
-    right_primitive_state = mhd_state.PrimitiveState(
-        density=1.0,
-        velocity_normal=0.0,
-        velocity_transverse_1=0.0,
-        velocity_transverse_2=0.0,
-        magnetic_field_transverse_1=1.1283791670955125,
-        magnetic_field_transverse_2=left_primitive_state.magnetic_field_transverse_2,
-        pressure=1.0,
-    )
-    riemann_problem = exact_solution.RiemannProblem(
-        left_primitive_state=left_primitive_state,
-        right_primitive_state=right_primitive_state,
-        magnetic_field_normal=PROBLEM_SETUP.magnetic_field_normal,
-        gamma=PROBLEM_SETUP.gamma,
-    )
+    riemann_problem = reference_problems.build_ryu_jones_2a_problem()
     riemann_solution = exact_solution.solve_riemann_problem(riemann_problem=riemann_problem)
     example_sim_dir = DATASET_DIR / "hlld" / shock_tubes.get_sim_tag(
         emf_compute_tag=shock_tubes.EMFComputeScheme.Q26.as_tag,
@@ -201,8 +167,8 @@ def compute_exact_profiles() -> ShockTubeProfiles:
                 [
                     mhd_state.compute_total_energy(
                         primitive_state=_solution,
-                        magnetic_field_normal=PROBLEM_SETUP.magnetic_field_normal,
-                        gamma=PROBLEM_SETUP.gamma,
+                        magnetic_field_normal=riemann_problem.magnetic_field_normal,
+                        gamma=riemann_problem.gamma,
                     ) for _solution in sampled_solution
                 ],
             ),

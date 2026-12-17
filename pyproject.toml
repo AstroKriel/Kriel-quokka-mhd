@@ -20,7 +20,7 @@ dependencies = [
 ]
 
 [tool.uv.sources]
-aegir = { git = "https://github.com/AstroKriel/MHDRiemannSolver.git", rev = "8883eb44983c8cbcbaac1a743a34376bcbd31822" }
+aegir = { git = "https://github.com/AstroKriel/MHDRiemannSolver.git", rev = "c27dbed67c37968ef547eb3795a5c638a613bc79" }
 huginn = { git = "https://github.com/AstroKriel/TerminalInterface.git", rev = "f0fdfbd84efe207372daf4c6d32b98b4e7a3e9b1" }
 jormi = { git = "https://github.com/AstroKriel/PythonHelpers.git", rev = "a8814e0220a8e9b32c2cc431a160666a9a87e53c" }
 ww-quokka-sims = { git = "https://github.com/AstroKriel/WWQuokkaSims.git", rev = "8380a2847dd0d8b71325bbd84966c4acf58742b0" }

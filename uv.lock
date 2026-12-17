@@ -22,7 +22,7 @@ overrides = [{ name = "jormi", git = "https://github.com/AstroKriel/PythonHelper
 [[package]]
 name = "aegir"
 version = "0.1.0"
-source = { git = "https://github.com/AstroKriel/MHDRiemannSolver.git?rev=8883eb44983c8cbcbaac1a743a34376bcbd31822#8883eb44983c8cbcbaac1a743a34376bcbd31822" }
+source = { git = "https://github.com/AstroKriel/MHDRiemannSolver.git?rev=c27dbed67c37968ef547eb3795a5c638a613bc79#c27dbed67c37968ef547eb3795a5c638a613bc79" }
 dependencies = [
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
@@ -484,7 +484,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "aegir", git = "https://github.com/AstroKriel/MHDRiemannSolver.git?rev=8883eb44983c8cbcbaac1a743a34376bcbd31822" },
+    { name = "aegir", git = "https://github.com/AstroKriel/MHDRiemannSolver.git?rev=c27dbed67c37968ef547eb3795a5c638a613bc79" },
     { name = "huginn", git = "https://github.com/AstroKriel/TerminalInterface.git?rev=f0fdfbd84efe207372daf4c6d32b98b4e7a3e9b1" },
     { name = "jormi", git = "https://github.com/AstroKriel/PythonHelpers.git?rev=a8814e0220a8e9b32c2cc431a160666a9a87e53c" },
     { name = "numpy", specifier = ">=2.3.2" },

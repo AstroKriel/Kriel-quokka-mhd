@@ -17,7 +17,7 @@ resolution-markers = [
 ]
 
 [manifest]
-overrides = [{ name = "jormi", git = "https://github.com/AstroKriel/PythonHelpers.git?rev=2e667832eca6e8474d57cb019a8e2d336987559a" }]
+overrides = [{ name = "jormi", git = "https://github.com/AstroKriel/PythonHelpers.git?rev=a8814e0220a8e9b32c2cc431a160666a9a87e53c" }]
 
 [[package]]
 name = "aegir"
@@ -306,7 +306,7 @@ wheels = [
 [[package]]
 name = "huginn"
 version = "0.1.0"
-source = { git = "https://github.com/AstroKriel/TerminalInterface.git?rev=a945ffb858b47415d7328f60ecab85616bd423a8#a945ffb858b47415d7328f60ecab85616bd423a8" }
+source = { git = "https://github.com/AstroKriel/TerminalInterface.git?rev=f0fdfbd84efe207372daf4c6d32b98b4e7a3e9b1#f0fdfbd84efe207372daf4c6d32b98b4e7a3e9b1" }
 dependencies = [
     { name = "rich" },
 ]
@@ -337,7 +337,7 @@ wheels = [
 [[package]]
 name = "jormi"
 version = "0.1.0"
-source = { git = "https://github.com/AstroKriel/PythonHelpers.git?rev=2e667832eca6e8474d57cb019a8e2d336987559a#2e667832eca6e8474d57cb019a8e2d336987559a" }
+source = { git = "https://github.com/AstroKriel/PythonHelpers.git?rev=a8814e0220a8e9b32c2cc431a160666a9a87e53c#a8814e0220a8e9b32c2cc431a160666a9a87e53c" }
 dependencies = [
     { name = "cmasher" },
     { name = "h5py" },
@@ -485,12 +485,12 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "aegir", git = "https://github.com/AstroKriel/MHDRiemannSolver.git?rev=975cc7ed18dfba9dc9e7967ff721d2ccdf6dea1d" },
-    { name = "huginn", git = "https://github.com/AstroKriel/TerminalInterface.git?rev=a945ffb858b47415d7328f60ecab85616bd423a8" },
-    { name = "jormi", git = "https://github.com/AstroKriel/PythonHelpers.git?rev=2e667832eca6e8474d57cb019a8e2d336987559a" },
+    { name = "huginn", git = "https://github.com/AstroKriel/TerminalInterface.git?rev=f0fdfbd84efe207372daf4c6d32b98b4e7a3e9b1" },
+    { name = "jormi", git = "https://github.com/AstroKriel/PythonHelpers.git?rev=a8814e0220a8e9b32c2cc431a160666a9a87e53c" },
     { name = "numpy", specifier = ">=2.3.2" },
     { name = "pandas", specifier = ">=3.0.0" },
     { name = "scipy", specifier = ">=1.15.2" },
-    { name = "ww-quokka-sims", git = "https://github.com/AstroKriel/WWQuokkaSims.git?rev=044fdfa98c62c28e74913d556a94c3bce98e8cb4" },
+    { name = "ww-quokka-sims", git = "https://github.com/AstroKriel/WWQuokkaSims.git?rev=8380a2847dd0d8b71325bbd84966c4acf58742b0" },
     { name = "yt", specifier = ">=4.4.1" },
 ]
 
@@ -1290,7 +1290,7 @@ wheels = [
 [[package]]
 name = "ww-quokka-sims"
 version = "0.1.0"
-source = { git = "https://github.com/AstroKriel/WWQuokkaSims.git?rev=044fdfa98c62c28e74913d556a94c3bce98e8cb4#044fdfa98c62c28e74913d556a94c3bce98e8cb4" }
+source = { git = "https://github.com/AstroKriel/WWQuokkaSims.git?rev=8380a2847dd0d8b71325bbd84966c4acf58742b0#8380a2847dd0d8b71325bbd84966c4acf58742b0" }
 dependencies = [
     { name = "huginn" },
     { name = "imageio" },

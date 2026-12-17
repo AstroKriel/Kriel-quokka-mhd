@@ -236,13 +236,13 @@ def add_emf_scheme_legend(
         panel=panel,
         artists=compute_artists + [None] + averaging_artists,
         labels=compute_labels + [""] + averaging_labels,
-        colors=compute_colors + ["black"] + averaging_colors,
+        colors=[*compute_colors, "black", *averaging_colors],
         marker_size_pt=4,
         anchor_point_fraction=(0.0, 0.0),
         anchor_at_corner=box_positions.Positions.Corner.BottomLeft,
     )
     gap_text = legend.get_texts()[len(compute_labels)]
-    gap_text.set_fontsize(EMF_LEGEND_GAP_TEXT_SCALE * gap_text.get_fontsize())
+    gap_text.set_fontsize(EMF_LEGEND_GAP_TEXT_SCALE * gap_text.get_fontproperties().get_size_in_points())
 
 
 ##

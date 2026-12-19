@@ -28,7 +28,7 @@ ww-quokka-sims = { git = "https://github.com/AstroKriel/WWQuokkaSims.git", rev =
 ## ww-quokka-sims pins its own jormi; the override makes every package use the one above
 [tool.uv]
 override-dependencies = [
-    "jormi @ git+https://github.com/AstroKriel/PythonHelpers.git@2e667832eca6e8474d57cb019a8e2d336987559a",
+    "jormi @ git+https://github.com/AstroKriel/PythonHelpers.git@a8814e0220a8e9b32c2cc431a160666a9a87e53c",
 ]
 
 ##

@@ -3,7 +3,7 @@
 ##
 
 [project]
-name = "kriel-2025-quokka-mhd"
+name = "kriel-2026-quokka-mhd"
 version = "0.1.0"
 description = "magnetising quokka code paper"
 readme = "README.md"

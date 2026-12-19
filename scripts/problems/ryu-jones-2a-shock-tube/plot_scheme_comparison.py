@@ -77,9 +77,6 @@ ROOT_DIR: Path = Path(__file__).parents[3]
 DATASET_DIR: Path = ROOT_DIR / "datasets/problems/ryu-jones-2a-shock-tube/num_cells=512"
 FIGURE_PATH: Path = ROOT_DIR / "figures/problems/ryu-jones-2a-shock-tube/num_cells=512/scheme-comparison.png"
 
-## the blank row between the emf compute and emf averaging legend entries is drawn at this fraction of the legend text size
-EMF_LEGEND_GAP_TEXT_SCALE: float = 0.65
-
 PROBLEM_SETUP: ProblemSetup = ProblemSetup(discontinuity_position=0.5)
 
 ##
@@ -274,24 +271,38 @@ def add_emf_scheme_legend(
     *,
     panel: manage_figure.Panel,
 ) -> None:
-    """Key the emf compute schemes (label colour) above the emf averaging schemes (marker), split by a blank row."""
+    """Key the emf compute schemes (label colour) in one legend, above the emf averaging schemes (marker) in another."""
     compute_artists: list[str | None] = [None for _ in shock_tubes.EMFComputeScheme]
     compute_labels = [_scheme.value.label for _scheme in shock_tubes.EMFComputeScheme]
     compute_colors = [_scheme.value.color for _scheme in shock_tubes.EMFComputeScheme]
     averaging_artists: list[str | None] = [_scheme.value.marker for _scheme in shock_tubes.EMFAveragingScheme]
     averaging_labels = [_scheme.value.label for _scheme in shock_tubes.EMFAveragingScheme]
     averaging_colors = ["black" for _ in shock_tubes.EMFAveragingScheme]
-    legend = annotate_panel.add_custom_legend(
+    anchor_point_fraction = (0.0, 0.985)
+    compute_legend = annotate_panel.add_custom_legend(
         panel=panel,
-        artists=compute_artists + [None] + averaging_artists,
-        labels=compute_labels + [""] + averaging_labels,
-        colors=[*compute_colors, "black", *averaging_colors],
-        marker_size_pt=4,
-        anchor_point_fraction=(0.0, 0.985),
+        artists=compute_artists,
+        labels=compute_labels,
+        colors=[*compute_colors],
+        anchor_point_fraction=anchor_point_fraction,
         anchor_at_corner=box_positions.Positions.Corner.TopLeft,
     )
-    gap_text = legend.get_texts()[len(compute_labels)]
-    gap_text.set_fontsize(EMF_LEGEND_GAP_TEXT_SCALE * gap_text.get_fontproperties().get_size_in_points())
+    averaging_legend = annotate_panel.add_custom_legend(
+        panel=panel,
+        artists=averaging_artists,
+        labels=averaging_labels,
+        colors=[*averaging_colors],
+        marker_size_pt=4,
+        anchor_point_fraction=anchor_point_fraction,
+        anchor_at_corner=box_positions.Positions.Corner.TopLeft,
+    )
+    shock_tubes.stack_legend_next_to(
+        panel=panel,
+        legend=averaging_legend,
+        neighbour_legend=compute_legend,
+        anchor_point_fraction=anchor_point_fraction,
+        stack_below=True,
+    )
 
 
 ##
@@ -316,8 +327,8 @@ def main() -> None:
                 legend_level=text_size_params.compute_level_at_size(text_size_pt=legend_size),
             ),
             legend_params=style_figure.LegendParams(
-                frame_margin_em=0.0,
-                entry_text_gap_em=0.05,
+                frame_margin_em=0.5,
+                entry_text_gap_em=0.4,
             ),
         ),
     )

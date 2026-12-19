@@ -13,12 +13,13 @@ from pathlib import Path
 import numpy
 
 from matplotlib import colors as mpl_colors
-from matplotlib import lines as mpl_lines
+from matplotlib import legend as mpl_legend
+from matplotlib import transforms as mpl_transforms
 from numpy import typing as numpy_typing
 
 ## personal
 from jormi.ww_fields import cartesian_axes
-from jormi.ww_plots import manage_figure
+from jormi.ww_plots import annotate_panel, manage_figure
 from jormi.ww_types import box_positions
 from ww_quokka_sims.sim_io.field_diagnostics import profiles as profile_models
 
@@ -215,26 +216,38 @@ def add_reference_scheme_legend(
     anchor_point_fraction: tuple[float, float] = (0.0, 0.0),
     anchor_at_corner: box_positions.Positions.Corner = box_positions.Positions.Corner.BottomLeft,
 ) -> None:
-    handles = [
-        mpl_lines.Line2D(
-            xdata=[0],
-            ydata=[0],
-            marker="s",
-            linewidth=0,
-            markeredgecolor=_style.color,
-            markerfacecolor="none",
-            markeredgewidth=0.3,
-            markersize=4,
-        ) for _style in styles
-    ]
-    legend = panel.legend(
-        handles=handles,
+    annotate_panel.add_custom_legend(
+        panel=panel,
+        artists=["s" for _ in styles],
         labels=[_style.label for _style in styles],
-        loc=anchor_at_corner.value,
-        bbox_to_anchor=anchor_point_fraction,
-        frameon=False,
+        colors=[_style.color for _style in styles],
+        marker_size_pt=4,
+        markers_are_open=True,
+        anchor_point_fraction=anchor_point_fraction,
+        anchor_at_corner=anchor_at_corner,
     )
-    panel.add_artist(legend)
+
+
+def stack_legend_next_to(
+    *,
+    panel: manage_figure.Panel,
+    legend: mpl_legend.Legend,
+    neighbour_legend: mpl_legend.Legend,
+    anchor_point_fraction: tuple[float, float],
+    stack_below: bool,
+) -> None:
+    """
+    Move `legend` to the anchor `neighbour_legend` shares with it, shifted by the height of
+    `neighbour_legend` so the two sit edge to edge, separated by their two frame margins.
+    """
+    ## the shift is held in inches rather than panel fractions, since the figure is refit to its content before saving
+    neighbour_height_inches = neighbour_legend.get_window_extent().height / panel.figure.dpi
+    if stack_below:
+        shift_inches = -neighbour_height_inches
+    else:
+        shift_inches = neighbour_height_inches
+    shift_transform = mpl_transforms.ScaledTranslation(0.0, shift_inches, panel.figure.dpi_scale_trans)
+    legend.set_bbox_to_anchor(anchor_point_fraction, transform=panel.transAxes + shift_transform)
 
 
 ## } MODULE

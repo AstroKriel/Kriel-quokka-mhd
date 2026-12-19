@@ -5,6 +5,7 @@
 ##
 
 ## stdlib
+import dataclasses
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
@@ -13,6 +14,7 @@ from pathlib import Path
 import numpy
 import pandas
 
+from matplotlib import transforms as mpl_transforms
 from numpy import typing as numpy_typing
 
 ## personal
@@ -96,6 +98,8 @@ class ScalingSeries:
 ## annotations
 STRONG_SCALING_PROBLEM_SIZE = 512
 WEAK_SCALING_CELLS_PER_GPU = 128
+## the averaging legend leaves this gap between marker and line, and again between line and label
+LEGEND_ENTRY_GAP_PT = 6.0
 
 ##
 ## === HELPER FUNCTIONS
@@ -258,22 +262,28 @@ def add_emf_averaging_scheme_legend(
     *,
     panel: manage_figure.Panel,
 ) -> None:
-    annotate_panel.add_custom_legend(
-        panel=panel,
-        artists=[scheme.value.linestyle for scheme in EMFAveragingScheme],
-        labels=["" for _ in EMFAveragingScheme],
-        colors=["black" for _ in EMFAveragingScheme],
-        anchor_point_fraction=(0.0125, 0.0),
-        anchor_at_corner=box_positions.Positions.Corner.BottomLeft,
-    )
+    anchor_point_fraction = (0.0125, 0.0)
     annotate_panel.add_custom_legend(
         panel=panel,
         artists=[scheme.value.marker for scheme in EMFAveragingScheme],
-        labels=[scheme.value.label for scheme in EMFAveragingScheme],
+        labels=["" for _ in EMFAveragingScheme],
         colors=["black" for _ in EMFAveragingScheme],
-        anchor_point_fraction=(0.0125, 0.0),
+        anchor_point_fraction=anchor_point_fraction,
         anchor_at_corner=box_positions.Positions.Corner.BottomLeft,
     )
+    line_legend = annotate_panel.add_custom_legend(
+        panel=panel,
+        artists=[scheme.value.linestyle for scheme in EMFAveragingScheme],
+        labels=[scheme.value.label for scheme in EMFAveragingScheme],
+        colors=["black" for _ in EMFAveragingScheme],
+        anchor_point_fraction=anchor_point_fraction,
+        anchor_at_corner=box_positions.Positions.Corner.BottomLeft,
+    )
+    ## each scheme reads marker, then line, then label: the line legend starts one marker width (plus a gap) to the right
+    marker_size_pt = style_figure.get_figure_params().artist_params.marker_size_pt
+    shift_inches = (marker_size_pt + LEGEND_ENTRY_GAP_PT) / 72.0
+    shift_transform = mpl_transforms.ScaledTranslation(shift_inches, 0.0, panel.figure.dpi_scale_trans)
+    line_legend.set_bbox_to_anchor(anchor_point_fraction, transform=panel.transAxes + shift_transform)
 
 
 ##
@@ -282,7 +292,16 @@ def add_emf_averaging_scheme_legend(
 
 
 def main() -> None:
-    paper_style.setup_plotting_script()
+    legend_text_size_pt = paper_style.TEXT_SIZE_PARAMS.legend_size_pt
+    paper_style.setup_plotting_script(
+        figure_params=dataclasses.replace(
+            paper_style.FIGURE_PARAMS,
+            legend_params=dataclasses.replace(
+                paper_style.FIGURE_PARAMS.legend_params,
+                entry_text_gap_em=LEGEND_ENTRY_GAP_PT / legend_text_size_pt,
+            ),
+        ),
+    )
     datasets_dir = Path(__file__).parents[2] / "datasets" / "performance"
     figures_dir = Path(__file__).parents[2] / "figures" / "performance"
     manage_io.create_directory(figures_dir)
@@ -337,7 +356,7 @@ def main() -> None:
     )
     manage_figure.save_and_close_figure(
         figure=figure,
-        figure_path=figures_dir / "gpu_scaling.png",
+        figure_path=figures_dir / "gpu-scaling.png",
     )
 
 

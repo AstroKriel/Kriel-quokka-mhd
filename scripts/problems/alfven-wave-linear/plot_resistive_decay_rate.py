@@ -149,8 +149,8 @@ def main() -> None:
         panel=panel,
         eta_labels=eta_labels,
     )
-    panel.set_xlabel(r"$\log_{10}\ (\mathrm{input}\ \eta)$")
-    panel.set_ylabel(r"$\log_{10}\ (\mathrm{measured}\ \lambda)$")
+    panel.set_xlabel(r"$\log_{10}\ [\mathrm{input}\ \eta]$")
+    panel.set_ylabel(r"$\log_{10}\ [\mathrm{measured}\ \lambda]$")
     panel.xaxis.set_major_locator(mpl_ticker.MultipleLocator(1))
     panel.legend(
         loc="upper left",

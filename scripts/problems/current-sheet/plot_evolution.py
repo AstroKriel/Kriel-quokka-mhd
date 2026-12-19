@@ -217,7 +217,7 @@ def main() -> None:
     add_color.add_colorbar(
         panels=panel_grid,
         palette=palette,
-        label=r"$\mathrm{sgn}(j_2)\,\log_{10}\!\left(1 + |j_2|\right)$",
+        label=r"$\mathrm{sgn}[j_2]\,\log_{10}\!\left[1 + |j_2|\right]$",
         colorbar_side="top",
         label_gap_pt=frame_params.axis_label_gap_pt * 2.0,
     )

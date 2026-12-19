@@ -295,7 +295,7 @@ def main() -> None:
         lower=-10.0,
         upper=-3.5,
     )
-    colorbar_label = r"$\log_{10}(b^2 / 2)$"
+    colorbar_label = r"$\log_{10}[b^2 / 2]$"
     manage_io.create_directory(
         directory=FIGURE_PATH.parent,
         verbose=False,

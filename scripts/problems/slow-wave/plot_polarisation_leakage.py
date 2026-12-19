@@ -271,10 +271,10 @@ def main() -> None:
     panel.set_ylim((-13, -5.25))
     panel.set_xlabel(r"$t / T$")
     panel.set_ylabel(
-        r"$\log_{10}\!\left("
+        r"$\log_{10}\!\left["
         r"\dfrac{\int (b_2 - \langle b_2 \rangle)^2 \mathrm{d}x_0}"
         r"{\int (b_0 - \langle b_0 \rangle)^2 \mathrm{d}x_0}"
-        r"\right)$",
+        r"\right]$",
     )
     manage_figure.save_and_close_figure(
         figure=figure,

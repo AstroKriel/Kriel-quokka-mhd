@@ -378,7 +378,7 @@ def add_delta_x_axis(
     top_ax.set_xlim(panel.get_xlim())
     top_ax.tick_params(labeltop=show_tick_labels)
     if show_axis_label:
-        top_ax.set_xlabel(r"$\log_{10} (\Delta x / L)$", labelpad=10.0)
+        top_ax.set_xlabel(r"$\log_{10} [\Delta x / L]$", labelpad=10.0)
 
 
 def add_emf_compute_scheme_legend(
@@ -488,7 +488,7 @@ def main() -> None:
     add_reconstruction_scheme_legend(panel=panel_grid[2, 0])
     annotate_panel.add_shared_axis_label(
         panels=panel_grid,
-        label=r"$\log_{10} (\mbox{relative error})$",
+        label=r"$\log_{10} [\mbox{relative error}]$",
         side=box_positions.Positions.Side.Left,
     )
     manage_figure.save_and_close_figure(

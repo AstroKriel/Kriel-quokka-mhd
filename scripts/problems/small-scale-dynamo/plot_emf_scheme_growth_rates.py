@@ -348,7 +348,7 @@ def main() -> None:
     ax.set_xticklabels([f"${{{ncells}}}^{3}$" for ncells in NCELLS_VALUES])
     ax.minorticks_on()
     ax.set_xlabel(r"resolution")
-    ax.set_ylabel(r"$\log_{10}(E_{\rm mag}\ \mathrm{growth\ rate})$")
+    ax.set_ylabel(r"$\log_{10}[E_{\rm mag}\ \mathrm{growth\ rate}]$")
     add_emf_compute_scheme_legend(panel=ax)
     add_emf_averaging_scheme_legend(panel=ax)
     powerlaw_amplitude_label = render_value_with_uncertainty(

@@ -277,7 +277,7 @@ def plot_sarray_2d(
             upper=1.0,
         ),
     )
-    field_label = r"$\log_{10} \left( \Delta x \, |\nabla \times \vec{b}| \right)$"
+    field_label = r"$\log_{10} \left[ \Delta x \, |\boldsymbol{\nabla} \times \boldsymbol{b}| \right]$"
     colorbar_bounds = bounds_types.IncreasingBounds(
         lower=-3.0,
         upper=-1.25,
